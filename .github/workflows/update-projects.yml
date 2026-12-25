@@ -2,7 +2,8 @@
 #  Auto-discover projects and keep projects.json in sync
 #
 #  Triggers:
-#    - Any push to main that adds/removes a subfolder index.html
+#    - Any push to main (so edits to a cheatsheet's CSS/JS/data
+#      refresh its "Updated" date too)
 #    - Manual run via Actions → "Run workflow"
 #
 #  What it does:
@@ -11,8 +12,9 @@
 #    3. For each new subfolder not already in projects.json,
 #       adds a placeholder entry (fill in name/desc/icon after)
 #    4. Removes entries whose folder no longer exists
-#    5. Validates the result against projects.schema.json
-#    6. Commits the updated projects.json back to the repo
+#    5. Records each subfolder's last commit date as lastUpdated
+#    6. Validates the result against projects.schema.json
+#    7. Commits the updated projects.json back to the repo
 # ──────────────────────────────────────────────────────────────
 
 name: Sync projects.json
@@ -20,13 +22,15 @@ name: Sync projects.json
 on:
   push:
     branches: [main]
-    paths:
-      - '**/index.html'
-      - 'projects.json'
   workflow_dispatch:
 
 permissions:
   contents: write
+
+# If two pushes land close together, only the newest one needs to run
+concurrency:
+  group: sync-projects
+  cancel-in-progress: true
 
 jobs:
   sync:
@@ -34,15 +38,17 @@ jobs:
 
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # full history — needed for per-folder commit dates
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '24'
 
       - name: Install ajv for schema validation
-        run: npm install --save-dev ajv ajv-formats
+        run: npm install --no-save ajv ajv-formats
 
       - name: Discover subfolders and sync projects.json
         run: |
@@ -71,10 +77,14 @@ jobs:
               // Support legacy array format
               existing = Array.isArray(raw) ? { projects: raw } : raw;
             } catch (e) {
-              console.error('Could not parse existing projects.json:', e.message);
-              existing = { projects: [] };
+              // Stop here: carrying on would replace every entry with a placeholder
+              console.error('projects.json is not valid JSON, fix it and push again:', e.message);
+              process.exit(1);
             }
           }
+
+          // Snapshot now: entries are modified in place further down
+          const before = JSON.stringify(existing.projects);
 
           // ── Scan for subfolders with an index.html ──
           const SKIP = new Set(['.git', '.github', 'node_modules']);
@@ -113,11 +123,11 @@ jobs:
           const updatedProjects = [...kept, ...newEntries];
 
           // ── Fetch last commit date for each subfolder ──
-          const { execSync } = require('child_process');
+          const { execFileSync } = require('child_process');
           updatedProjects.forEach(p => {
             try {
-              const iso = execSync(
-                `git log -1 --format=%cI -- "${p.path}/"`,
+              const iso = execFileSync(
+                'git', ['log', '-1', '--format=%cI', '--', `${p.path}/`],
                 { encoding: 'utf8' }
               ).trim();
               p.lastUpdated = iso || null;
@@ -134,7 +144,7 @@ jobs:
           const ajv = new Ajv({ allErrors: true });
           addFormats(ajv);
           const validate = ajv.compile(schema);
-          const valid = validate(updatedProjects);
+          const valid = validate(updated);
 
           if (!valid) {
             console.error('Schema validation errors:');
@@ -152,7 +162,6 @@ jobs:
           }
 
           // ── Write back only if something changed ──
-          const before = JSON.stringify(existing.projects);
           const after  = JSON.stringify(updatedProjects);
           if (before !== after) {
             fs.writeFileSync(PROJECTS_FILE,
