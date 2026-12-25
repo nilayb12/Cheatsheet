@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<script>
+  // Apply a saved theme before first paint. No saved value = follow the system.
+  try {
+    document.querySelector('meta[name="color-scheme"]').content =
+      localStorage.getItem('hub-color-scheme') ?? 'light dark';
+  } catch (_) { /* storage blocked: follow the system */ }
+</script>
 <title>Cheatsheet Hub</title>
 
 <!-- ── SEO & Open Graph ── -->
@@ -12,6 +20,10 @@
 <meta property="og:type"        content="website">
 <meta property="og:url"         content="https://nilayb12.github.io/Cheatsheet/">
 <meta property="og:image"       content="https://nilayb12.github.io/Cheatsheet/og-image.png">
+<meta property="og:image:width"  content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt"    content="Cheatsheets: a collection of cheatsheets deployed from a single repository">
+<meta name="twitter:card"        content="summary_large_image">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,17 +33,33 @@
 </head>
 <body>
 
-<a class="skip-link" href="#project-table">Skip to cheatsheets</a>
+<a class="skip-link" href="#main">Skip to cheatsheets</a>
 
 <header>
   <p class="eyebrow">github.com/nilayb12/Cheatsheet</p>
   <h1>Cheatsheets</h1>
+  <!-- Both states are in the markup; style.css shows the one that applies -->
+  <button type="button" class="theme-toggle" id="theme-toggle">
+    <span class="in-light">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+      </svg>
+      <span class="sr-only">Switch to dark theme</span>
+    </span>
+    <span class="in-dark">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.5"/>
+        <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>
+      </svg>
+      <span class="sr-only">Switch to light theme</span>
+    </span>
+  </button>
   <p class="subtitle">A collection of Cheatsheets deployed from a single repository.</p>
 </header>
 
 <div class="divider"><hr></div>
 
-<div class="grid-wrap">
+<main class="grid-wrap" id="main" tabindex="-1">
 
   <!-- ── Search & filter controls ── -->
   <div class="controls" role="search">
@@ -44,11 +72,13 @@
         id="search-input"
         class="search-input"
         placeholder="Search…"
-        aria-label="Search by name or description"
+        aria-label="Search by name, description or tag"
+        aria-keyshortcuts="/"
         autocomplete="off"
         spellcheck="false"
       >
-      <button class="search-clear" id="search-clear" aria-label="Clear search">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <button type="button" class="search-clear" id="search-clear" aria-label="Clear search">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
         </svg>
@@ -59,31 +89,33 @@
 
   <div class="count-bar" id="count-bar" hidden>
     <span id="count-text" aria-live="polite" aria-atomic="true"></span>
-    <button class="count-reset" id="count-reset" hidden>Clear filters</button>
+    <button type="button" class="count-reset" id="count-reset" hidden>Clear filters</button>
   </div>
+
+  <p class="sr-only" id="sort-status" role="status"></p>
 
   <div class="table-wrap" id="table-wrap">
     <table class="project-table" id="project-table" aria-label="Cheatsheets">
       <thead>
         <tr>
-          <th class="col-name" aria-sort="none">
-            <button class="sort-btn" data-col="name" aria-label="Sort by name">
+          <th scope="col" class="col-name">
+            <button type="button" class="sort-btn" data-col="name" aria-description="Sortable">
               Name <span class="sort-icon" aria-hidden="true"></span>
             </button>
           </th>
-          <th class="col-desc">Description</th>
-          <th class="col-tags">Tags</th>
-          <th class="col-status" aria-sort="none">
-            <button class="sort-btn" data-col="status" aria-label="Sort by status">
+          <th scope="col" class="col-desc">Description</th>
+          <th scope="col" class="col-tags">Tags</th>
+          <th scope="col" class="col-status">
+            <button type="button" class="sort-btn" data-col="status" aria-description="Sortable">
               Status <span class="sort-icon" aria-hidden="true"></span>
             </button>
           </th>
-          <th class="col-updated" aria-sort="none">
-            <button class="sort-btn" data-col="updated" aria-label="Sort by last updated">
+          <th scope="col" class="col-updated">
+            <button type="button" class="sort-btn" data-col="updated" aria-description="Sortable">
               Updated <span class="sort-icon" aria-hidden="true"></span>
             </button>
           </th>
-          <th class="col-actions">Actions</th>
+          <th scope="col" class="col-actions">Actions</th>
         </tr>
       </thead>
       <tbody id="project-tbody">
@@ -96,7 +128,7 @@
     No match <span id="no-results-term"></span>.
   </p>
 
-</div>
+</main>
 
 <footer>
   <span>Hosted on GitHub Pages</span>

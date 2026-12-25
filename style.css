@@ -1,19 +1,36 @@
 /* ── Reset ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* Without this, any rule that sets display would override the hidden attribute */
+[hidden] { display: none !important; }
+
 /* ── Design tokens ── */
 :root {
-  --bg:            #0e0e0f;
-  --surface:       #161618;
-  --surface-hover: #1e1e21;
-  --border:        rgba(255,255,255,0.07);
-  --border-hover:  rgba(255,255,255,0.18);
-  --text:          #f0ede8;
-  --muted:         #7a7a82;
-  --accent:        #c8f060;
+  /* Follows the system unless the toggle has pinned a theme in the <meta> tag */
+  color-scheme: light dark;
+
+  /* light-dark(light value, dark value) */
+  --bg:            light-dark(#f7f6f2, #0e0e0f);
+  --surface:       light-dark(#ffffff, #161618);
+  --surface-hover: light-dark(#f3f1ea, #1e1e21);
+  --border:        light-dark(rgba(30,28,20,0.13), rgba(255,255,255,0.07));
+  --border-hover:  light-dark(rgba(30,28,20,0.32), rgba(255,255,255,0.18));
+  --tint:          light-dark(rgba(30,28,20,0.045), rgba(255,255,255,0.05));
+  --text:          light-dark(#1c1b1a, #f0ede8);
+  --muted:         light-dark(#5e5d66, #9b9ba4);
+  --accent:        light-dark(#4a6800, #c8f060);
+  --accent-soft:   light-dark(#4a6800, rgba(200,240,96,0.7));
+  --accent-tint:   light-dark(rgba(110,150,0,0.13), rgba(200,240,96,0.12));
+  --accent-line:   light-dark(rgba(74,104,0,0.45), rgba(200,240,96,0.35));
+  --on-accent:     light-dark(#ffffff, #000000);
+  --wip:           light-dark(#875000, #f4a820);
+  --wip-tint:      light-dark(rgba(230,150,20,0.15), rgba(255,180,50,0.12));
   --font-serif:    'Instrument Serif', Georgia, serif;
   --font-mono:     'DM Mono', 'Courier New', monospace;
 }
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+:root:has(> head > meta[name="color-scheme"][content="dark"])  { color-scheme: dark; }
 
 /* ── Base ── */
 html { font-size: 16px; }
@@ -33,7 +50,7 @@ body {
   top: -999px;
   left: 1rem;
   background: var(--accent);
-  color: #000;
+  color: var(--on-accent);
   padding: 6px 12px;
   border-radius: 4px;
   font-size: 13px;
@@ -42,8 +59,24 @@ body {
 }
 .skip-link:focus { top: 1rem; }
 
+/* ── Screen-reader-only text ── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+main:focus { outline: none; } /* only focused by the skip link */
+
 /* ── Header ── */
 header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1rem;
   padding: 4rem 2rem 2rem;
   max-width: 1020px;
   margin: 0 auto;
@@ -85,6 +118,55 @@ h1 {
   max-width: 480px;
 }
 
+header > * { grid-column: 1 / -1; }
+header h1  { grid-column: 1; }
+
+/* ── Theme toggle ── */
+header .theme-toggle {
+  grid-column: 2;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s;
+}
+.theme-toggle:hover { color: var(--text); border-color: var(--border-hover); }
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.theme-toggle svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Show the half of the toggle that matches the theme on screen */
+.in-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  .in-dark  { display: block; }
+  .in-light { display: none; }
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  .in-dark  { display: block; }
+  .in-light { display: none; }
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  .in-dark  { display: none; }
+  .in-light { display: block; }
+}
+
 /* ── Divider ── */
 .divider {
   max-width: 1020px;
@@ -109,7 +191,7 @@ h1 {
 
 /* ── Status badge (shared) ── */
 .badge {
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   font-weight: 500;
@@ -118,17 +200,17 @@ h1 {
   white-space: nowrap;
   flex-shrink: 0;
 }
-.badge-live     { background: rgba(200,240,96,0.12); color: #c8f060; }
-.badge-wip      { background: rgba(255,180,50,0.12);  color: #f4a820; }
-.badge-archived { background: rgba(255,255,255,0.06); color: var(--muted); }
+.badge-live     { background: var(--accent-tint); color: var(--accent); }
+.badge-wip      { background: var(--wip-tint);    color: var(--wip); }
+.badge-archived { background: var(--tint);        color: var(--muted); }
 
 /* ── Tags (shared) ── */
 .tag {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  background: rgba(255,255,255,0.05);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--tint);
+  border: 1px solid var(--border);
   border-radius: 3px;
   padding: 2px 6px;
   color: var(--muted);
@@ -138,7 +220,8 @@ h1 {
 .table-wrap {
   border: 1px solid var(--border);
   border-radius: 12px;
-  overflow: hidden;
+  overflow-x: auto; /* last resort for unusually long names; normally never scrolls */
+  container-type: inline-size; /* lets the table stack based on its own width */
 }
 
 .project-table {
@@ -161,17 +244,17 @@ h1 {
   border-bottom: 1px solid var(--border);
 }
 
-.project-table th {
+.project-table thead th {
   padding: 0;
   text-align: left;
   font-weight: 400;
 }
 
-.project-table th.col-desc,
-.project-table th.col-tags,
-.project-table th.col-actions {
+.project-table thead th.col-desc,
+.project-table thead th.col-tags,
+.project-table thead th.col-actions {
   padding: 0 1rem;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -191,7 +274,7 @@ h1 {
   border: none;
   cursor: pointer;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -251,13 +334,14 @@ h1 {
 }
 .project-table tbody tr:last-child { border-bottom: none; }
 .project-table tbody tr:hover { background: var(--surface-hover); }
-.project-table tbody tr:hover td:first-child {
+.project-table tbody tr:hover > :first-child {
   box-shadow: inset 2px 0 0 var(--accent);
 }
-.project-table tbody tr[hidden] { display: none; }
-
-.project-table td {
+.project-table td,
+.project-table tbody th {
   padding: 0.85rem 1rem;
+  text-align: left;
+  font-weight: 400;
   vertical-align: middle;
   font-size: 12px;
   color: var(--text);
@@ -265,9 +349,11 @@ h1 {
 
 /* ── Name cell ── */
 .td-name-link {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+  row-gap: 3px;
+  align-items: baseline;
   text-decoration: none;
   color: inherit;
 }
@@ -276,21 +362,23 @@ h1 {
   outline-offset: 2px;
   border-radius: 3px;
 }
+.td-icon { grid-column: 1; min-width: 1.25em; }
 .td-name {
-  font-size: 12px;
+  grid-column: 2;
+  font-size: 13px;
   font-weight: 500;
   color: var(--text);
 }
 .td-name-link:hover .td-name { color: var(--accent); }
 .td-path {
-  font-size: 10px;
-  color: var(--accent);
-  opacity: 0.6;
+  grid-column: 2;
+  font-size: 11px;
+  color: var(--accent-soft);
 }
 
 /* ── Desc cell ── */
 .td-desc {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   line-height: 1.45;
   display: -webkit-box;
@@ -298,6 +386,9 @@ h1 {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* ── Placeholder for empty cells ── */
+.td-none { color: var(--muted); }
 
 /* ── Tags cell ── */
 .td-tags {
@@ -307,8 +398,8 @@ h1 {
 }
 
 /* ── Status cell ── */
-.col-status { text-align: center; }
-.project-table td.col-status { text-align: center; }
+.project-table .col-status { text-align: center; }
+.col-status .sort-btn { justify-content: center; }
 
 /* ── Actions cell ── */
 .td-actions {
@@ -320,9 +411,10 @@ h1 {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   text-decoration: none;
+  min-height: 28px;
   padding: 4px 7px;
   border-radius: 4px;
   border: 1px solid transparent;
@@ -332,7 +424,7 @@ h1 {
 .td-action:hover {
   color: var(--text);
   border-color: var(--border);
-  background: rgba(255,255,255,0.04);
+  background: var(--tint);
 }
 .td-action:focus-visible {
   outline: 2px solid var(--accent);
@@ -388,7 +480,7 @@ h1 {
   line-height: 1.6;
 }
 .empty-hint code {
-  background: rgba(255,255,255,0.05);
+  background: var(--tint);
   border: 1px solid var(--border);
   border-radius: 3px;
   padding: 1px 5px;
@@ -399,7 +491,7 @@ h1 {
 
 /* ── Updated cell ── */
 .td-updated {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   cursor: default;
 }
@@ -409,12 +501,87 @@ h1 {
   text-underline-offset: 3px;
 }
 
-/* ── Responsive: collapse desc, tags, updated on narrow screens ── */
-@media (max-width: 600px) {
-  .col-desc, .col-tags, .col-updated,
-  .project-table td:nth-child(2),
-  .project-table td:nth-child(3),
-  .project-table td:nth-child(5) { display: none; }
+/* Exact date in plain text: shown in the stacked layout, read out everywhere */
+.td-updated-abs {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Stacked rows: used whenever the full table wouldn't fit ── */
+@container (max-width: 899px) {
+  .project-table,
+  .project-table thead,
+  .project-table tbody { display: block; }
+
+  /* The header becomes a row of sort buttons */
+  .project-table thead tr {
+    display: flex;
+    align-items: center;
+    padding: 0 0.25rem;
+  }
+  .project-table thead tr::before {
+    content: 'Sort:';
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding-left: 0.75rem;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .project-table thead th { min-width: 0; }
+  .project-table thead th.col-desc,
+  .project-table thead th.col-tags,
+  .project-table thead th.col-actions { display: none; }
+  .sort-btn { height: 44px; padding: 0 0.6rem; }
+
+  .project-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'name    name    status'
+      'desc    desc    desc'
+      'tags    tags    tags'
+      'updated actions actions';
+    align-items: center;
+    gap: 0.6rem 1rem;
+    padding: 1rem;
+  }
+  .project-table tbody tr:hover { box-shadow: inset 2px 0 0 var(--accent); }
+  .project-table tbody tr:hover > :first-child { box-shadow: none; }
+
+  .project-table tbody td,
+  .project-table tbody th {
+    min-width: 0;
+    width: auto;
+    padding: 0;
+  }
+  .project-table tbody .col-name    { grid-area: name; overflow-wrap: anywhere; }
+  .project-table tbody .col-status  { grid-area: status; text-align: right; }
+  .project-table tbody .col-desc    { grid-area: desc; }
+  .project-table tbody .col-tags    { grid-area: tags; white-space: normal; }
+  .project-table tbody .col-updated:not(.is-empty) {
+    grid-area: updated;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 0.75rem;
+  }
+  .project-table tbody .col-actions { grid-area: actions; }
+  .project-table tbody .is-empty    { display: none; }
+  .td-actions { justify-content: flex-end; margin-right: -7px; }
+
+  /* No hover on touch screens, so show the exact date as text */
+  .td-updated[title] { text-decoration: none; color: var(--text); }
+  .td-updated-abs {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    font-size: 12px;
+    color: var(--muted);
+  }
 }
 
 /* ── Footer ── */
@@ -438,7 +605,7 @@ footer a {
 footer a:hover { color: var(--text); }
 
 footer code {
-  background: rgba(255,255,255,0.05);
+  background: var(--tint);
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: 1px 6px;
@@ -488,13 +655,16 @@ footer code {
   color: var(--text);
   font-family: var(--font-mono);
   font-size: 13px;
-  padding: 9px 36px 9px 36px;
+  padding: 9px 64px 9px 36px;
   outline: none;
   transition: border-color 0.15s;
   appearance: none;
 }
 .search-input::placeholder { color: var(--muted); }
-.search-input:focus { border-color: var(--border-hover); }
+.search-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
 /* Hide browser-native clear button */
 .search-input::-webkit-search-cancel-button { display: none; }
 
@@ -504,6 +674,8 @@ footer code {
   background: none;
   border: none;
   cursor: pointer;
+  min-width: 28px;
+  min-height: 28px;
   padding: 4px;
   display: flex;
   align-items: center;
@@ -512,7 +684,11 @@ footer code {
   color: var(--muted);
   transition: color 0.12s, background 0.12s;
 }
-.search-clear:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+.search-clear:hover { color: var(--text); background: var(--tint); }
+.search-clear:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 .search-clear svg {
   width: 13px;
   height: 13px;
@@ -520,6 +696,24 @@ footer code {
   fill: none;
   stroke-width: 2;
   stroke-linecap: round;
+}
+
+/* "/" hint: only where there's a keyboard, and only while the box is idle */
+.search-key {
+  display: none;
+  position: absolute;
+  right: 42px;
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--tint);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .search-input:placeholder-shown:not(:focus) ~ .search-key { display: block; }
 }
 
 /* ── Tag filter chips ── */
@@ -531,12 +725,14 @@ footer code {
 
 .tag-filter {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  background: rgba(255,255,255,0.04);
+  background: var(--tint);
   border: 1px solid var(--border);
   border-radius: 3px;
+  min-height: 26px;
+  min-height: 26px;
   padding: 3px 9px;
   color: var(--muted);
   cursor: pointer;
@@ -548,8 +744,8 @@ footer code {
   border-color: var(--border-hover);
 }
 .tag-filter.active {
-  background: rgba(200,240,96,0.1);
-  border-color: rgba(200,240,96,0.35);
+  background: var(--accent-tint);
+  border-color: var(--accent-line);
   color: var(--accent);
 }
 .tag-filter:focus-visible {
@@ -601,4 +797,14 @@ footer code {
 .count-reset:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* ── Bigger targets on touch screens ── */
+@media (pointer: coarse) {
+  header .theme-toggle { width: 44px; height: 44px; }
+  .td-action   { min-height: 44px; padding: 4px 10px; font-size: 12px; }
+  .tag-filter  { min-height: 36px; padding: 3px 12px; }
+  .search-clear { min-width: 40px; min-height: 36px; right: 2px; }
+  .count-reset { min-height: 36px; }
+  .search-input { font-size: 16px; } /* under 16px, iOS zooms the page on focus */
 }
