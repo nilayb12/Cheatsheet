@@ -1,0 +1,71 @@
+/* panel.css — popup that opens when you click a card.
+   The same file is used by both sheets; colours come from base.css. */
+
+/* ── Backdrop and popup ── */
+#detail-overlay{display:none;position:fixed;inset:0;z-index:199;background:rgb(0 0 0/.6);backdrop-filter:blur(3px)}
+#detail-overlay.open{display:block}
+#detail-panel{position:fixed;top:50%;left:50%;z-index:200;display:flex;flex-direction:column;
+  width:min(1120px,94vw);max-height:min(88vh,860px);background:var(--surface);
+  border:1px solid var(--border2);border-radius:14px;box-shadow:0 24px 70px var(--shadow);
+  transform:translate(-50%,-47%) scale(.98);opacity:0;visibility:hidden;
+  transition:transform .22s,opacity .18s,visibility .22s}
+#detail-panel.open{transform:translate(-50%,-50%);opacity:1;visibility:visible}
+#detail-inner{display:flex;flex:1;min-height:0}
+#detail-left,#detail-right{flex:1 1 50%;min-width:0;overflow-y:auto;padding:1.1rem 1.3rem;scrollbar-width:thin;overscroll-behavior:contain}
+#detail-left{border-right:1px solid var(--border)}
+#detail-left:focus-visible,#detail-right:focus-visible{outline-offset:-3px}
+
+/* ── Popup header ── */
+#detail-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1.3rem;border-bottom:1px solid var(--border)}
+#detail-section-label{font-size:.75rem;color:var(--faint)}
+#detail-card-title{font-size:1.1rem;font-weight:700;letter-spacing:-.2px;line-height:1.3}
+#detail-close{display:flex;align-items:center;justify-content:center;width:36px;height:36px;flex-shrink:0;color:var(--muted);
+  border:1px solid var(--border2);border-radius:var(--radius-s);transition:background var(--speed),color var(--speed)}
+#detail-close:hover{background:var(--raised);color:var(--ink)}
+
+/* ── Text ── */
+.detail-heading{font-size:.75rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent-text);margin:1.1rem 0 .35rem}
+.detail-heading:first-child{margin-top:0}
+.detail-prose,.gotcha-tag{color:var(--muted);font-size:.88rem;line-height:1.7}
+.detail-prose strong,.gotcha-tag strong{color:var(--ink)}
+.detail-prose code,.gotcha-tag code{font-size:.79rem;color:var(--fn);background:var(--raised);border:1px solid var(--border);
+  border-radius:4px;padding:1px 5px;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* ── Warnings ── */
+.gotcha-list{display:flex;flex-direction:column;gap:6px}
+.gotcha-tag{display:flex;gap:9px;padding:7px 11px;line-height:1.6;border-radius:var(--radius-s);
+  border:1px solid color-mix(in srgb,var(--warn) 25%,transparent);background:color-mix(in srgb,var(--warn) 6%,transparent)}
+.gotcha-tag>.ico{color:var(--warn);margin-top:.3em}
+.gotcha-tag>span{min-width:0}
+
+/* ── Example code and copy button ── */
+.detail-code-block{position:relative;font:400 .79rem/1.7 var(--font-mono);color:var(--ink);background:var(--code-bg);
+  border:1px solid var(--border);border-radius:8px;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.copy-btn{position:sticky;top:0;float:right;margin:-6px -6px 4px 10px;display:flex;align-items:center;justify-content:center;
+  width:34px;height:34px;font-size:1rem;color:var(--accent-text);background:var(--code-bg);
+  border:1px solid color-mix(in srgb,var(--accent-text) 40%,transparent);border-radius:var(--radius-s);transition:background var(--speed)}
+.copy-btn:hover{background:color-mix(in srgb,var(--accent) 22%,var(--code-bg))}
+.copy-btn.copied{color:var(--ok);border-color:var(--ok)}
+
+/* ── See also ── */
+.see-list{display:flex;flex-wrap:wrap;gap:6px}
+.see-link{padding:4px 11px;font-size:.84rem;color:var(--ink);border:1px solid var(--border2);border-left:3px solid var(--accent);
+  border-radius:var(--radius-s);transition:background var(--speed)}
+.see-link:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.see-link span{margin-left:4px;font-size:.75rem;color:var(--accent-text)}
+
+/* ── Docs link ── */
+.doc-link{display:inline-flex;align-items:center;gap:7px;margin-top:1.1rem;padding:6px 13px;font-size:.84rem;color:var(--accent-text);
+  border:1px solid color-mix(in srgb,var(--accent-text) 35%,transparent);border-radius:var(--radius-s);transition:background var(--speed)}
+.doc-link:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.doc-link .ico{font-size:.85em}
+
+/* ── Small screens: full-screen popup that scrolls as one page, text first, then code ── */
+@media(max-width:760px){
+  #detail-panel,#detail-panel.open{inset:0;width:auto;max-height:none;border:none;border-radius:0;transform:none}
+  #detail-panel:not(.open){transform:translateY(3%)}
+  #detail-inner{display:block;overflow-y:auto;overscroll-behavior:contain}
+  #detail-left,#detail-right{overflow:visible;padding:1rem}
+  #detail-left{border-right:none;padding-bottom:0}
+  #detail-header{padding:.6rem 1rem}
+}

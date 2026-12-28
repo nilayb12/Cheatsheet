@@ -1,0 +1,120 @@
+/* layout.css — header, page tabs, search, sidebar, footer, mobile menu.
+   The same file is used by both sheets; colours come from base.css. */
+
+/* ── Fixed frame that holds the header and sidebar ── */
+#chrome{position:fixed;inset:0;display:flex;flex-direction:column;z-index:50;pointer-events:none}
+#side-row{display:flex;flex:1;min-height:0}
+
+/* ── Header ── */
+#chrome>header{flex-shrink:0;pointer-events:auto;display:flex;align-items:center;gap:1rem;
+  padding:.75rem 1.5rem;background:var(--surface);border-bottom:1px solid var(--border)}
+.hdr-logo{display:flex;align-items:center;gap:9px;flex-shrink:0;padding-right:14px;border-right:1px solid var(--border2)}
+.hdr-titles{min-width:0}
+.hdr-title{font-size:1.05rem;font-weight:700;letter-spacing:-.3px;line-height:1.3;white-space:nowrap}
+.hdr-sub{font-size:.75rem;color:var(--faint);white-space:nowrap}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+body.light #chrome>header{box-shadow:0 1px 4px rgb(0 0 0/.08)}
+body.light .logo-spark path[fill="#FFF"]{fill:var(--ink)}   /* white lettering on a white header */
+
+/* ── Version badge (PySpark sheet, one per page) ── */
+.hdr-badge{font:400 .7rem var(--font-mono);padding:3px 10px;border-radius:20px;border:1px solid var(--border2);color:var(--muted);background:var(--raised);white-space:nowrap}
+
+/* ── Page tabs ── */
+.page-tabs{display:flex;gap:3px;background:var(--raised);border:1px solid var(--border);border-radius:var(--radius-s);padding:3px}
+.page-tab{font-size:.8rem;font-weight:500;padding:4px 11px;border-radius:4px;color:var(--muted);white-space:nowrap;
+  transition:background var(--speed),color var(--speed)}
+.page-tab:hover{color:var(--ink);background:var(--border)}
+.page-tab[aria-current]{background:var(--accent);color:var(--on-accent);font-weight:700}
+
+/* ── Search ── */
+#search-wrap{position:relative;display:flex;align-items:center}
+#search-input{font:400 .8rem var(--font-mono);width:190px;padding:7px 62px 7px 11px;color:var(--ink);
+  background:var(--raised);border:1px solid var(--border2);border-radius:var(--radius-s);
+  -webkit-appearance:none;appearance:none;transition:border-color var(--speed)}
+#search-input::placeholder{color:var(--faint);opacity:1}
+#search-input::-webkit-search-cancel-button{display:none}
+#search-kbd{position:absolute;right:6px;pointer-events:none;color:var(--faint);font-size:.68rem;background:none}
+#search-input:focus~#search-kbd{display:none}
+#search-results{position:absolute;top:calc(100% + 8px);right:0;width:min(480px,calc(100vw - 24px));max-height:min(520px,70vh);
+  overflow-y:auto;display:none;z-index:300;padding:5px;background:var(--surface);
+  border:1px solid var(--border2);border-radius:var(--radius);box-shadow:0 10px 34px var(--shadow)}
+#search-results.open{display:block}
+.sr-item{padding:7px 10px;border-radius:var(--radius-s);cursor:pointer}
+.sr-item:hover,.sr-item.active{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.sr-item:hover .sr-section,.sr-item.active .sr-section{color:var(--muted)}
+.sr-top{display:flex;align-items:baseline;gap:8px}
+.sr-label{font-size:.875rem;font-weight:600}
+.sr-section{font-size:.75rem;color:var(--faint);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-page{font-size:.72rem;color:var(--accent-text);white-space:nowrap}
+.sr-text{display:block;font:400 .75rem/1.5 var(--font-mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-match{background:none;color:var(--accent-text);font-weight:700}
+.sr-empty{padding:9px 10px;color:var(--faint)}
+
+/* ── Sidebar ── */
+#sidebar{width:var(--side);display:flex;flex-direction:column;overflow:hidden;pointer-events:auto;
+  background:var(--bg);border-right:1px solid var(--border);transition:width var(--speed)}
+#sidebar.collapsed{width:var(--side-closed)}
+#nav-toggle{display:flex;align-items:center;justify-content:space-between;flex-shrink:0;padding:11px 14px;
+  color:var(--faint);border-bottom:1px solid var(--border);transition:background var(--speed)}
+#nav-toggle:hover{background:var(--raised)}
+#nav-toggle:focus-visible{outline-offset:-3px}
+#nav-label{font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+#nav-body{overflow-y:auto;flex:1;padding:.6rem .7rem 1.5rem;scrollbar-width:thin}
+#sidebar.collapsed #nav-label,#sidebar.collapsed #nav-body{display:none}
+#sidebar.collapsed #nav-toggle{justify-content:center}
+.nav-page-btn{display:flex;align-items:center;gap:7px;padding:8px 7px;border-radius:var(--radius-s);
+  font-size:.8rem;font-weight:700;letter-spacing:.03em;color:var(--accent-text)}
+.nav-page-btn:hover{background:var(--raised)}
+.pg-arrow{font-size:.7rem;transform:rotate(-90deg);transition:transform var(--speed)}
+.nav-page-btn[aria-current] .pg-arrow{transform:none}
+.nav-section{display:block;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--faint);padding:.7rem 8px .2rem}
+.nav-section:hover{color:var(--ink)}
+.nav-link{display:block;font-size:.82rem;color:var(--muted);padding:3px 8px;border-radius:var(--radius-s)}
+.nav-link:hover{color:var(--ink);background:var(--raised)}
+
+/* ── Main area and footer ── */
+#main-wrapper{margin-left:var(--side);padding-top:var(--header-h);transition:margin-left var(--speed)}
+body.nav-collapsed #main-wrapper{margin-left:var(--side-closed)}
+main{padding:1.6rem 2rem}
+.page-panel{scroll-margin-top:50vh}
+.page-panel:not(.active){display:none}
+#page-footer{border-top:1px solid var(--border);text-align:center;font-size:.78rem;line-height:2.1;color:var(--faint);padding:1rem}
+#page-footer a{color:var(--accent-text);text-decoration:underline;text-underline-offset:3px}
+
+/* ── Mobile menu ── */
+#mob-drawer-btn,#mob-drawer-close{align-items:center;justify-content:center;width:38px;height:38px;flex-shrink:0;
+  border:1px solid var(--border2);border-radius:var(--radius-s);background:var(--raised);font-size:1.15rem}
+#mob-drawer-btn{display:none}
+#mob-drawer-close{display:flex}
+#mob-overlay{display:none;position:fixed;inset:0;z-index:300;background:rgb(0 0 0/.55);backdrop-filter:blur(2px)}
+#mob-overlay.open{display:block}
+#mob-drawer{position:fixed;inset:0 0 0 auto;z-index:301;width:min(320px,86vw);display:flex;flex-direction:column;
+  background:var(--surface);border-left:1px solid var(--border);transform:translateX(100%);visibility:hidden;
+  transition:transform .25s,visibility .25s}
+#mob-drawer.open{transform:none;visibility:visible}
+#mob-drawer-hdr{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;border-bottom:1px solid var(--border)}
+#mob-theme-row{display:flex;align-items:center;gap:6px}
+#mob-nav{overflow-y:auto;flex:1;padding:.5rem .8rem 2rem;overscroll-behavior:contain}
+#mob-nav .nav-link{font-size:.95rem;padding:8px 10px}
+#mob-nav .nav-page-btn{font-size:.95rem;padding:11px 8px}
+#mob-nav .nav-section{padding-top:1rem}
+
+/* ── Narrower windows: keep the header on one row ── */
+@media(max-width:1180px){ .hdr-sub,.hdr-badge{display:none} .page-tab{padding:4px 8px} #search-input{width:150px} }
+@media(max-width:1020px){ .page-tabs~.switch{margin:0 -8px} .page-tab{font-size:.75rem;padding:4px 6px} #search-input{width:120px;padding-right:11px} #search-kbd{display:none} }
+
+/* ── Small screens: menu button instead of sidebar and tabs ── */
+@media(max-width:860px){
+  #sidebar,.page-tabs,.hdr-badge,#chrome>header .switch{display:none}
+  #mob-drawer-btn{display:flex}
+  #main-wrapper,body.nav-collapsed #main-wrapper{margin-left:0}
+  main{padding:1rem .8rem}
+  #chrome>header{padding:.5rem .8rem;gap:.7rem}
+  .hdr-logo{padding-right:10px}
+  .hdr-right{flex:1;justify-content:flex-end}
+  #search-wrap{flex:1;max-width:280px}
+  #search-input{width:100%;font-size:1rem}      /* 16px: stops iPhones zooming in */
+  #search-results{position:fixed;top:calc(var(--header-h) + 4px);left:12px;right:12px;width:auto}
+}
+@media(max-width:560px){ .hdr-titles{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden} }

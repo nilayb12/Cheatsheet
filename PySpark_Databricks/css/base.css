@@ -1,0 +1,67 @@
+/* base.css — PySpark sheet: colours, fonts, icons, focus rings.
+   The Python sheet has its own version of this file and of theme-switch.css; the rest is shared. */
+
+/* ── Dark theme (default) ── */
+:root{
+  color-scheme:dark;
+  --bg:#0e0e11; --surface:#16161b; --raised:#1e1e26;
+  --card:#141419; --card-head:#1c1c24; --code-bg:#101015;
+  --border:rgb(255 255 255/.08); --border2:rgb(255 255 255/.16);
+  --ink:#e8e6f0; --muted:#b0acc0; --faint:#928da6;
+  --warn:#fb923c; --ok:#4ade80; --shadow:rgb(0 0 0/.5);
+  --kw:#c084fc; --fn:#34d399; --str:#fb923c; --cm:#928da6; --bi:#f0abfc; --de:#7db5fb;
+}
+
+/* ── Light theme ── */
+body.light{
+  color-scheme:light;
+  --bg:#f7f6fb; --surface:#fff; --raised:#f0eef7;
+  --card:#fff; --card-head:#f2f0f9; --code-bg:#f5f3fc;
+  --border:rgb(0 0 0/.1); --border2:rgb(0 0 0/.18);
+  --ink:#1c1a26; --muted:#4f4a5e; --faint:#686279;
+  --warn:#c2410c; --ok:#15803d; --shadow:rgb(0 0 0/.18);
+  --kw:#8427d6; --fn:#047857; --str:#b93a0a; --cm:#686279; --bi:#a21caf; --de:#1d4ed8;
+}
+
+/* ── Page colours: purple for PySpark, teal for Databricks ──
+   layout.js sets data-page on <body>. Tabs, sidebar titles and search results
+   carry it too, so each always shows its own page's colour. */
+:root,[data-page="pyspark"]{--accent:#6d5af2; --accent-text:#b09bfb; --on-accent:#fff; --badge:#b09bfb}
+[data-page="databricks"]{--accent:#2dd4bf; --accent-text:#2dd4bf; --on-accent:#06201d; --badge:#5eead4}
+body.light,body.light[data-page="pyspark"],body.light [data-page="pyspark"]{--accent:#6d4aff; --accent-text:#5b2fd4; --on-accent:#fff; --badge:#5b2fd4}
+body.light[data-page="databricks"],body.light [data-page="databricks"]{--accent:#0d857a; --accent-text:#0a6c63; --on-accent:#fff; --badge:#0a6c63}
+
+
+/* ── Fonts, sizes and page defaults ── */
+:root{
+  --font-sans:'Syne',system-ui,sans-serif; --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --radius:10px; --radius-s:6px;
+  --side:250px; --side-closed:46px;       /* sidebar width, open and closed */
+  --header-h:68px;                        /* measured by layout.js */
+  --speed:.2s;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+/* Behind the popup or mobile menu the page must not scroll. The padding replaces the hidden
+   scrollbar, so nothing shifts sideways; layout.js measures its width. */
+html.popup-open,html.menu-open{overflow:hidden}
+html.popup-open body,html.menu-open body{padding-right:var(--scrollbar,0px)}
+html.popup-open #chrome,html.menu-open #chrome{right:var(--scrollbar,0px)}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-sans);font-size:.875rem;line-height:1.6}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+code,kbd,pre{font-family:var(--font-mono)}
+/* Show |> >= == exactly as typed, not merged into one symbol */
+code,pre,.detail-code-block,.sr-text,#search-input{font-variant-ligatures:none}
+kbd{font-size:.72rem;background:var(--raised);border:1px solid var(--border2);border-radius:4px;padding:1px 5px}
+
+/* ── Icons: Bootstrap Icons, inlined in index.html. Not named .bi, which colours builtins in code ── */
+.ico{width:1em;height:1em;fill:currentColor;flex-shrink:0;display:inline-block;vertical-align:-.125em}
+
+/* ── Keyboard focus ── */
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+#detail-panel:focus-visible{outline:none}
+
+/* ── Reduced motion ── */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

@@ -1,0 +1,66 @@
+/* base.css — Python sheet: colours, fonts, icons, focus rings.
+   The PySpark sheet has its own version of this file and of theme-switch.css; the rest is shared. */
+
+/* ── Dark theme (default) ── */
+:root{
+  color-scheme:dark;
+  --bg:#0f0e0b; --surface:#1a1812; --raised:#242018;
+  --card:#161410; --card-head:#1e1b15; --code-bg:#0f0e0b;
+  --border:rgb(255 255 255/.08); --border2:rgb(255 255 255/.16);
+  --ink:#f0ede4; --muted:#bdb7a5; --faint:#9a9280;
+  --accent:#f59e0b; --accent-text:#fbbf24; --on-accent:#0f0e0b;
+  --badge:#93c5fd;
+  --warn:#fb923c; --ok:#34d399; --shadow:rgb(0 0 0/.5);
+}
+/* Code colours. In light mode the popup keeps its dark code block, so it keeps these too. */
+:root,body.light .detail-code-block{
+  --kw:#fb923c; --fn:#34d399; --str:#b9a2fb; --cm:#9a9280; --bi:#fbbf24; --de:#7db5fb;
+}
+
+/* ── Light theme ── */
+body.light{
+  color-scheme:light;
+  --bg:#f8f6f1; --surface:#fff; --raised:#f0ede4;
+  --card:#fff; --card-head:#f5f3ee; --code-bg:#1a1812;
+  --border:rgb(0 0 0/.1); --border2:rgb(0 0 0/.18);
+  --ink:#1a1812; --muted:#514c40; --faint:#6b6456;
+  --accent:#d97706; --accent-text:#984407; --on-accent:#0f0e0b;
+  --badge:#1d4ed8;
+  --warn:#c2410c; --ok:#047857; --shadow:rgb(0 0 0/.18);
+  --kw:#b93a0a; --fn:#047857; --str:#6d28d9; --cm:#6b6456; --bi:#8a3d0c; --de:#1d4ed8;
+}
+body.light .detail-code-block{color:#f0ede4;--ok:#34d399;--accent-text:#fbbf24;--faint:#9a9280}
+
+/* ── Fonts, sizes and page defaults ── */
+:root{
+  --font-sans:'Syne',system-ui,sans-serif; --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --radius:10px; --radius-s:6px;
+  --side:250px; --side-closed:46px;       /* sidebar width, open and closed */
+  --header-h:68px;                        /* measured by layout.js */
+  --speed:.2s;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+/* Behind the popup or mobile menu the page must not scroll. The padding replaces the hidden
+   scrollbar, so nothing shifts sideways; layout.js measures its width. */
+html.popup-open,html.menu-open{overflow:hidden}
+html.popup-open body,html.menu-open body{padding-right:var(--scrollbar,0px)}
+html.popup-open #chrome,html.menu-open #chrome{right:var(--scrollbar,0px)}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-sans);font-size:.875rem;line-height:1.6}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+code,kbd,pre{font-family:var(--font-mono)}
+/* Show |> >= == exactly as typed, not merged into one symbol */
+code,pre,.detail-code-block,.sr-text,#search-input{font-variant-ligatures:none}
+kbd{font-size:.72rem;background:var(--raised);border:1px solid var(--border2);border-radius:4px;padding:1px 5px}
+
+/* ── Icons: Bootstrap Icons, inlined in index.html. Not named .bi, which colours builtins in code ── */
+.ico{width:1em;height:1em;fill:currentColor;flex-shrink:0;display:inline-block;vertical-align:-.125em}
+
+/* ── Keyboard focus ── */
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+#detail-panel:focus-visible{outline:none}
+
+/* ── Reduced motion ── */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

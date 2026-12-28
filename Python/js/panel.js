@@ -1,212 +1,159 @@
-/* Python Cheatsheet — panel.js */
+/* panel.js — card popup, copy button and code colouring.
+   The same file is used by the Python and PySpark sheets: change one, copy it to the other.
+   Card details come from window.CARD_DATA, filled by the files in data/. */
 (function(){
 'use strict';
-var DOC={
-  'types & literals':'https://docs.python.org/3/library/stdtypes.html',
-  'strings':'https://docs.python.org/3/library/stdtypes.html#text-sequence-type-str',
-  'lists':'https://docs.python.org/3/library/stdtypes.html#lists',
-  'tuples':'https://docs.python.org/3/library/stdtypes.html#tuples',
-  'sets & frozensets':'https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset',
-  'dictionaries':'https://docs.python.org/3/library/stdtypes.html#mapping-types-dict',
-  'control flow':'https://docs.python.org/3/reference/compound_stmts.html',
-  'functions':'https://docs.python.org/3/reference/compound_stmts.html#function-definitions',
-  'comprehensions':'https://docs.python.org/3/reference/expressions.html#displays-for-lists-sets-and-dictionaries',
-  'error handling':'https://docs.python.org/3/tutorial/errors.html',
-  'file i/o':'https://docs.python.org/3/tutorial/inputoutput.html',
-  'context managers':'https://docs.python.org/3/reference/datamodel.html#context-managers',
-  'builtins':'https://docs.python.org/3/library/functions.html',
-  'operators & expressions':'https://docs.python.org/3/reference/expressions.html',
-  'oop':'https://docs.python.org/3/tutorial/classes.html',
-  'special methods':'https://docs.python.org/3/reference/datamodel.html#special-method-names',
-  'decorators':'https://docs.python.org/3/glossary.html#term-decorator',
-  'generators & iterators':'https://docs.python.org/3/howto/functional.html#generators',
-  'async / await':'https://docs.python.org/3/library/asyncio.html',
-  'type hints':'https://docs.python.org/3/library/typing.html',
-  'dataclasses':'https://docs.python.org/3/library/dataclasses.html',
-  'descriptors':'https://docs.python.org/3/howto/descriptor.html',
-  'metaclasses':'https://docs.python.org/3/reference/datamodel.html#metaclasses',
-  'memory & performance':'https://docs.python.org/3/library/gc.html',
-  'concurrency':'https://docs.python.org/3/library/concurrent.futures.html',
-  'os & sys':'https://docs.python.org/3/library/os.html',
-  'os':'https://docs.python.org/3/library/os.html',
-  'sys':'https://docs.python.org/3/library/sys.html',
-  'pathlib':'https://docs.python.org/3/library/pathlib.html',
-  'collections':'https://docs.python.org/3/library/collections.html',
-  'itertools':'https://docs.python.org/3/library/itertools.html',
-  'functools':'https://docs.python.org/3/library/functools.html',
-  'datetime':'https://docs.python.org/3/library/datetime.html',
-  'regular expressions':'https://docs.python.org/3/library/re.html',
-  'json & csv':'https://docs.python.org/3/library/json.html',
-  'logging':'https://docs.python.org/3/library/logging.html',
-  'subprocess':'https://docs.python.org/3/library/subprocess.html',
-  'threading & multiprocessing':'https://docs.python.org/3/library/threading.html',
-  'argparse':'https://docs.python.org/3/library/argparse.html',
-  'unittest & doctest':'https://docs.python.org/3/library/unittest.html',
-  'numpy':'https://numpy.org/doc/stable/reference/',
-  'pandas':'https://pandas.pydata.org/docs/reference/',
-  'matplotlib':'https://matplotlib.org/stable/api/index.html',
-  'requests':'https://requests.readthedocs.io/en/latest/api/',
-  'pydantic':'https://docs.pydantic.dev/latest/',
-  'pytest':'https://docs.pytest.org/en/stable/',
-  'sqlalchemy':'https://docs.sqlalchemy.org/en/20/',
-};
-function getDoc(section){
-  var sl=section.toLowerCase();
-  for(var k in DOC){ if(sl.includes(k)) return DOC[k]; }
-  return 'https://docs.python.org/3/';
-}
-function makeKey(section,card){
-  return section.toLowerCase().trim()+'::'+card.toLowerCase().trim();
-}
+
 function esc(s){
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
-function hi(code){
-  // Expand compressed code tokens before highlighting
-  code = code.replace(/§c§/g,'<code>').replace(/§\/c§/g,'</code>');
-  var KW='False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield';
-  return esc(code)
-    .replace(new RegExp('\\b('+KW+')\\b','g'),'<span class="kw">$1</span>')
-    .replace(/(#[^\n]*)/g,'<span class="cm">$1</span>');
-}
-function rp(t){
-  return String(t)
-    .replace(/§c§/g,'<code>')
-    .replace(/§\/c§/g,'</code>')
-    .replace(/<code>(.*?)<\/code>/g,function(_,i){return '<code>'+i+'</code>';});
-}
-function copyCode(btn){
-  var block=btn.parentElement;
-  var raw=block.getAttribute('data-raw')||'';
-  // Unescape HTML entities stored in data-raw
-  var txt=raw.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(function(){flash(btn);},function(){fallback(btn,txt);});
-  } else { fallback(btn,txt); }
-}
-function fallback(btn,txt){
-  var ta=document.createElement('textarea');
-  ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
-  document.body.appendChild(ta); ta.select();
-  try{ document.execCommand('copy'); flash(btn); }catch(e){}
-  document.body.removeChild(ta);
-}
-function flash(btn){
-  btn.textContent='Copied!'; btn.classList.add('copied');
-  setTimeout(function(){ btn.textContent='Copy'; btn.classList.remove('copied'); },2000);
-}
-function getCardData(key){
-  // Try each lazily-loaded page object in turn
-  var pages=[
-    window.CARD_DATA_CORE,
-    window.CARD_DATA_ADVANCED,
-    window.CARD_DATA_STDLIB,
-    window.CARD_DATA_DATASCIENCE
-  ];
-  for(var i=0;i<pages.length;i++){
-    if(pages[i] && pages[i][key]) return pages[i][key];
+function icon(name){ return '<svg class="ico" aria-hidden="true"><use href="#bi-'+name+'"/></svg>'; }
+// §c§ … §/c§ marks inline code in the card texts
+function prose(s){ return String(s||'').replace(/§c§/g,'<code>').replace(/§\/c§/g,'</code>'); }
+
+/* ── Code colouring ── */
+var PY_WORDS='False None True and as assert async await break case class continue def del elif else except finally for from global if import in is lambda lazy match nonlocal not or pass raise return try type while with yield'.split(' ');
+var PY_BUILTINS='print int float str bool list dict set tuple len range sorted sum abs round type isinstance any all zip map filter getattr setattr hasattr vars bytes bytearray frozenset frozendict sentinel open enumerate reversed min max repr ord chr super object iter next'.split(' ');
+var SQL_WORDS='select from where group order by having join left right inner outer on as with create replace table view schema catalog insert into values update set delete merge using when matched then else end case and or not null is in between like exists distinct limit union all alter drop grant revoke to cluster partitioned optimize vacuum full auto show use if describe over partition qualify changes version timestamp of restore declare variable default begin do while for if var function returns return temporary recursive tblproperties refresh streaming aggregate desc asc grants'.split(' ');
+var SOFT={match:1,'case':1,type:1,lazy:1};   // only keywords at the start of a line
+var STRINGS='(?:\\b[rbftuRBFTU]{1,2})?(?:"""[\\s\\S]*?"""|\'\'\'[\\s\\S]*?\'\'\'|"(?:\\\\.|[^"\\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\\n])*\')';
+function highlight(code){
+  var sql=/^\s*--/.test(code), shell=/^#[^\n]*\n(?:python -m|uv |pip )/.test(code);
+  var re=new RegExp((sql?'(--[^\\n]*)':'(#[^\\n]*)')+'|('+STRINGS+')|(^[ \\t]*@[\\w.]+)|([A-Za-z_]\\w*)|(\\b\\d[\\w.]*)|([\\s\\S])','gm');
+  var calls=!sql&&document.body.hasAttribute('data-color-calls');   // colour name( too
+  var out='', last='', m;
+  function span(c,t){ return '<span class="'+c+'">'+esc(t)+'</span>'; }
+  while((m=re.exec(code))){
+    var t=m[0];
+    if(m[1]) out+=span('cm',t);
+    else if(m[2]) out+=span('st',t);
+    else if(m[3]) out+=span('de',t);
+    else if(m[4]&&!shell&&(last!=='.'||calls)){
+      var lineStart=/(^|\n)[ \t]*$/.test(code.slice(Math.max(0,m.index-60),m.index));
+      var next=code.slice(m.index+t.length);
+      var kw=last==='.'?false:sql?SQL_WORDS.indexOf(t.toLowerCase())>-1
+               :PY_WORDS.indexOf(t)>-1&&(!SOFT[t]||(lineStart&&/^[ \t]+[^\s=.,)\]:]/.test(next)));
+      if(kw) out+=span('kw',t);
+      else if(/\b(?:def|class)[ ]+$/.test(code.slice(Math.max(0,m.index-8),m.index))) out+=span('fn',t);
+      else if(last!=='.'&&!sql&&PY_BUILTINS.indexOf(t)>-1&&!/^\s*=[^=]/.test(next)) out+=span('bi',t);
+      else if(calls&&next.charAt(0)==='(') out+=span('fn',t);
+      else out+=esc(t);
+    }
+    else if(m[5]) out+=span('bi',t);
+    else out+=esc(t);
+    last=t.slice(-1);
   }
-  return null;
+  return out;
 }
-function skel(){
-  return {
-    left:'<div class="detail-heading">Overview</div>'
-      +'<div class="skeleton w-full"></div><div class="skeleton w-3-4"></div><div class="skeleton w-1-2"></div>'
-      +'<div class="detail-heading" style="margin-top:1rem">When to use</div>'
-      +'<div class="skeleton w-full"></div><div class="skeleton w-3-4"></div>'
-      +'<div class="detail-heading" style="margin-top:1rem">Watch out for</div>'
-      +'<div class="skeleton w-full" style="height:30px;border-radius:6px"></div>'
-      +'<div class="skeleton w-full" style="height:30px;border-radius:6px;margin-top:5px"></div>',
-    right:'<div class="detail-heading">Example</div><div class="skeleton h-tall"></div>'
-  };
+
+/* ── Copy button ── */
+var example='';                      // plain text of the example on screen
+function copyCode(btn){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(example).then(function(){copied(btn);},function(){oldCopy(btn);});
+  } else oldCopy(btn);
 }
-function render(data,section){
-  var url=getDoc(section);
-  var gotchas=(data.gotchas||[]).map(function(g){
-    return '<div class="gotcha-tag">\u26a0 '+rp(g)+'</div>';
-  }).join('');
-  return {
-    left:'<div class="detail-heading">Overview</div>'
-      +'<div class="detail-prose">'+rp(data.summary||'')+'</div>'
-      +'<div class="detail-heading">When to use</div>'
-      +'<div class="detail-prose">'+rp(data.when_to_use||'')+'</div>'
-      +(gotchas?'<div class="detail-heading">Watch out for</div><div class="gotcha-list">'+gotchas+'</div>':'')
-      +'<a class="doc-link" href="'+esc(url)+'" target="_blank" rel="noopener">\u2197 Official docs</a>',
-    right:'<div class="detail-heading">Example</div>'
-      +'<div class="detail-code-block" data-raw="'+esc(data.example||'')+'">'
-      +'<button class="copy-btn" onclick="copyCode(this)" title="Copy to clipboard">Copy</button>'
-      +hi(data.example||'')
-      +'</div>'
-  };
+function oldCopy(btn){
+  var ta=document.createElement('textarea');
+  ta.value=example; ta.style.position='fixed'; ta.style.opacity='0';
+  btn.parentElement.appendChild(ta); ta.select();
+  try{ if(document.execCommand('copy')) copied(btn); }catch(e){}
+  ta.remove(); btn.focus();
+}
+function setCopy(btn,done){
+  btn.innerHTML=icon(done?'check-lg':'copy');
+  btn.classList.toggle('copied',done);
+  btn.title=done?'Copied':'Copy code';
+  btn.setAttribute('aria-label',btn.title);
+}
+function copied(btn){
+  setCopy(btn,true);
+  clearTimeout(btn._t);
+  btn._t=setTimeout(function(){setCopy(btn,false);},2000);
+}
+
+/* ── Popup ── */
+var $=function(id){return document.getElementById(id);};
+var openCard=null;
+function render(d){
+  example=d.example||'';
+  $('detail-left').innerHTML='<h3 class="detail-heading">Overview</h3><div class="detail-prose">'+prose(d.summary)+'</div>'
+    +'<h3 class="detail-heading">When to use</h3><div class="detail-prose">'+prose(d.when_to_use)+'</div>'
+    +((d.gotchas||[]).length?'<h3 class="detail-heading">Watch out for</h3><div class="gotcha-list">'
+      +d.gotchas.map(function(g){return '<div class="gotcha-tag">'+icon('exclamation-triangle')+'<span>'+prose(g)+'</span></div>';}).join('')+'</div>':'')
+    +seeAlso(d.see)
+    +(d.doc?'<a class="doc-link" href="'+esc(d.doc)+'" target="_blank" rel="noopener">'+icon('box-arrow-up-right')+' Official docs</a>':'');
+  $('detail-right').innerHTML='<h3 class="detail-heading">Example</h3><div class="detail-code-block">'
+    +'<button type="button" class="copy-btn"></button>'+highlight(example)+'</div>';
+  var btn=$('detail-right').querySelector('.copy-btn');
+  setCopy(btn,false);
+  btn.addEventListener('click',function(){copyCode(btn);});
+  $('detail-left').querySelectorAll('.see-link').forEach(function(b){
+    b.addEventListener('click',function(){jump($(b.dataset.card));});
+  });
+}
+// "See also": related cards, listed by id in the card's data
+function seeAlso(ids){
+  if(!ids||!ids.length) return '';
+  return '<h3 class="detail-heading">See also</h3><div class="see-list">'+ids.map(function(id){
+    var card=$(id), page=card.closest('.page-panel').id.replace('page-','');
+    var tab=document.querySelector('.page-tab[data-page="'+page+'"]');
+    return '<button type="button" class="see-link" data-card="'+id+'" data-page="'+page+'">'+esc(card.querySelector('.card-open').textContent)
+      +' <span>'+esc(tab.textContent)+'</span></button>';
+  }).join('')+'</div>';
+}
+function jump(card){
+  close();
+  window.switchPage(card.closest('.page-panel').id.replace('page-',''),true);
+  card.scrollIntoView({block:'center'});
+  open(card);
+}
+function message(text){
+  $('detail-left').innerHTML='<p class="detail-prose" role="status">'+text+'</p>';
+  $('detail-right').innerHTML='';
 }
 function open(card){
-  var lbl=card.querySelector('.card-label');
-  var sec=card.closest('.section')&&card.closest('.section').querySelector('.section-title');
-  // Read only direct text nodes, ignoring child elements like .new-badge
-  var cardLabel=lbl?Array.from(lbl.childNodes).filter(function(n){return n.nodeType===3;}).map(function(n){return n.textContent;}).join('').trim():'';
-  var section=sec&&sec.textContent.trim()||'';
-  document.getElementById('detail-section-label').textContent=section.toUpperCase();
-  document.getElementById('detail-card-title').textContent=cardLabel;
-  var sk=skel();
-  document.getElementById('detail-left').innerHTML=sk.left;
-  document.getElementById('detail-right').innerHTML=sk.right;
-  document.getElementById('detail-panel').classList.add('open');
-  document.getElementById('detail-overlay').classList.add('open');
-  var key=makeKey(section,cardLabel);
-  // Card data for another page may still be loading (lazy <script>).
-  // Poll briefly for it instead of giving up after one read.
-  var tries=0, MAX_TRIES=40;   // 40 × 50ms ≈ 2s ceiling
+  openCard=card;
+  var key=card.dataset.key, section=card.closest('.section');
+  $('detail-section-label').textContent=section?section.querySelector('.section-title').textContent:'';
+  $('detail-card-title').textContent=card.querySelector('.card-open').textContent;
+  $('detail-panel').classList.add('open');
+  $('detail-overlay').classList.add('open');
+  // Everything behind the popup: no scrolling, no focus, no shortcuts
+  document.documentElement.classList.add('popup-open');
+  $('chrome').inert=$('main-wrapper').inert=true;
+  $('detail-panel').focus({preventScroll:true});
+  $('detail-left').scrollTop=$('detail-right').scrollTop=$('detail-inner').scrollTop=0;
+  var page=card.closest('.page-panel');
+  if(page&&window.loadPageCards) window.loadPageCards(page.id.replace('page-',''));
+  // The data file may still be downloading: check again for about 5 seconds
+  var tries=0;
   (function attempt(){
-    var data=getCardData(key);
-    if(data){
-      var r=render(data,section);
-      document.getElementById('detail-left').innerHTML=r.left;
-      document.getElementById('detail-right').innerHTML=r.right;
-      return;
-    }
-    if(tries++ < MAX_TRIES){
-      // Show a loading state on the first pass, then keep polling
-      if(tries===1){
-        document.getElementById('detail-left').innerHTML=
-          '<div class="detail-heading">Overview</div>'
-          +'<p class="detail-prose">Card data loading…</p>';
-        document.getElementById('detail-right').innerHTML='';
-      }
-      setTimeout(attempt,50);
-    } else {
-      document.getElementById('detail-left').innerHTML=
-        '<div class="detail-heading">Overview</div>'
-        +'<p class="detail-prose">Card data unavailable. Try reopening this card.</p>';
-      document.getElementById('detail-right').innerHTML='';
-    }
+    if(openCard!==card) return;
+    var d=window.CARD_DATA&&window.CARD_DATA[key];
+    if(d) return render(d);
+    if(!tries) message('Loading…');
+    if(tries++<100) setTimeout(attempt,50);
+    else message('This card’s details didn’t load. Check your connection, then open the card again.');
   })();
 }
 function close(){
-  document.getElementById('detail-panel').classList.remove('open');
-  document.getElementById('detail-overlay').classList.remove('open');
+  if(!openCard) return;
+  var card=openCard; openCard=null;
+  $('detail-panel').classList.remove('open');
+  $('detail-overlay').classList.remove('open');
+  document.documentElement.classList.remove('popup-open');
+  $('chrome').inert=$('main-wrapper').inert=false;
+  card.querySelector('.card-open').focus({preventScroll:true});
 }
-function init(){
-  document.querySelectorAll('.card').forEach(function(c){
-    // Accessibility: make cards keyboard-focusable buttons
-    c.setAttribute('role','button');
-    c.setAttribute('tabindex','0');
-    var lbl=c.querySelector('.card-label');
-    if(lbl){
-      var name=Array.from(lbl.childNodes)
-        .filter(function(n){return n.nodeType===3;})
-        .map(function(n){return n.textContent;}).join('').trim();
-      c.setAttribute('aria-label',name+' — open details');
-    }
-    c.addEventListener('click',function(){open(c);});
-    c.addEventListener('keydown',function(e){
-      if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(c); }
-    });
+document.addEventListener('DOMContentLoaded',function(){
+  // A click anywhere on a card opens it; the title is a real button for the keyboard
+  document.querySelectorAll('.card').forEach(function(card){
+    card.addEventListener('click',function(){open(card);});
   });
-  document.getElementById('detail-overlay').addEventListener('click',close);
+  $('detail-overlay').addEventListener('click',close);
+  $('detail-close').addEventListener('click',close);
   document.addEventListener('keydown',function(e){if(e.key==='Escape') close();});
-}
+});
 window.closePanel=close;
-window.copyCode=copyCode;
-if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
-else init();
 }());

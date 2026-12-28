@@ -2,36 +2,55 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PySpark &amp; Databricks Cheatsheet</title>
+<meta name="description" content="PySpark and Databricks cheatsheet for Spark 4.1 and Databricks Runtime 18 LTS: 60 cards with examples.">
+<meta name="color-scheme" content="dark light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/cards.css">
+<link rel="stylesheet" href="css/panel.css">
+<link rel="stylesheet" href="css/theme-switch.css">
+<link rel="stylesheet" href="css/print.css" media="print">
 </head>
-<body>
+<body data-color-calls>
 
-<!-- ═══ CHROME: header + sidebar ═══ -->
+<!-- Bootstrap Icons 1.13.2 (MIT, github.com/twbs/icons): only the icons used here, inlined so the page works offline -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="bi-copy" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/></symbol>
+  <symbol id="bi-check-lg" viewBox="0 0 16 16"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/></symbol>
+  <symbol id="bi-x-lg" viewBox="0 0 16 16"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></symbol>
+  <symbol id="bi-list" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/></symbol>
+  <symbol id="bi-layout-sidebar" viewBox="0 0 16 16"><path d="M0 3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm5-1v12h9a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1zM4 2H2a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h2z"/></symbol>
+  <symbol id="bi-chevron-down" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/></symbol>
+  <symbol id="bi-box-arrow-up-right" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5"/><path fill-rule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z"/></symbol>
+  <symbol id="bi-exclamation-triangle" viewBox="0 0 16 16"><path d="M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.15.15 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.2.2 0 0 1-.054.06.1.1 0 0 1-.066.017H1.146a.1.1 0 0 1-.066-.017.2.2 0 0 1-.054-.06.18.18 0 0 1 .002-.183L7.884 2.073a.15.15 0 0 1 .054-.057m1.044-.45a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767z"/><path d="M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0M7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></symbol>
+</svg>
+
+<!-- ══ Header and sidebar ══ -->
 <div id="chrome">
-
   <header>
-    <div class="header-logo"><svg class="logo-databricks" viewBox="0 0 300 331" width="24" height="26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#FF3621" d="M283.923 136.449L150.144 213.624L6.88995 131.168L0 134.982V194.844L150.144 281.115L283.923 204.234V235.926L150.144 313.1L6.88995 230.644L0 234.458V244.729L150.144 331L300 244.729V184.867L293.11 181.052L150.144 263.215L16.0766 186.334V154.643L150.144 231.524L300 145.253V86.2713L292.536 81.8697L150.144 163.739L22.9665 90.9663L150.144 17.8998L254.641 78.055L263.828 72.773V65.4371L150.144 0L0 86.2713V95.6613L150.144 181.933L283.923 104.758V136.449Z"/></svg><svg class="logo-spark" viewBox="0 0 68 36" width="60" height="32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="none" fill-rule="evenodd"><path fill="#E25A1C" d="M62.061 17.243c-.058.123-.085.186-.117.245-.85 1.594-1.698 3.19-2.555 4.78-.087.159-.076.254.042.39 1.352 1.558 2.697 3.122 4.044 4.685.047.054.09.113.108.21-.394-.101-.788-.201-1.181-.304-1.634-.427-3.268-.853-4.9-1.285-.152-.04-.221.003-.297.128-.927 1.528-1.86 3.053-2.792 4.578-.048.08-.1.157-.202.223-.075-.407-.152-.814-.225-1.221l-.777-4.314c-.028-.156-.067-.31-.08-.467-.014-.148-.09-.203-.227-.245-1.925-.596-3.848-1.198-5.772-1.8-.084-.026-.167-.06-.257-.141l4.744-1.86c-.058-.045-.096-.08-.138-.108-.984-.628-1.97-1.253-2.95-1.884-.118-.075-.211-.086-.343-.027-1.175.521-2.355 1.033-3.531 1.552-.529.233-1.004.542-1.374.988-.837 1.01-.672 2.158.443 2.86.365.23.78.401 1.192.534 1.886.606 3.779 1.19 5.67 1.777.159.049.233.119.262.288.252 1.44.514 2.877.776 4.315.141.768.216 1.557.595 2.26.146.272.32.537.528.764.75.822 1.799.854 2.593.07.268-.264.498-.576.698-.895.874-1.407 1.735-2.823 2.59-4.24.102-.169.193-.202.38-.153 2.11.558 4.222 1.107 6.333 1.657.436.114.876.155 1.323.073.974-.18 1.4-.91 1.07-1.838-.15-.422-.409-.78-.7-1.116-1.473-1.71-2.944-3.42-4.422-5.125-.121-.14-.124-.24-.04-.396.882-1.64 1.756-3.283 2.634-4.925.21-.393.37-.8.375-1.252.01-1.027-.75-1.867-1.785-2.016-.58-.084-1.118.038-1.66.203-1.323.404-2.648.8-3.974 1.193-.123.037-.17.084-.191.215-.153.92-.319 1.838-.48 2.757-.004.025.003.052.007.109l4.563-1.242" transform="matrix(1 0 0 -1 0 35.974)"/><path fill="#FFF" d="M59.483 3.841c-1.193.002-2.386.008-3.58.003-.157 0-.246.045-.334.177-1.412 2.122-2.83 4.239-4.248 6.357-.045.068-.093.133-.174.246l-.902-6.767h-3.124c.037.3.069.59.107.88.305 2.296.611 4.594.918 6.89.292 2.195.583 4.39.88 6.585.009.065.053.148.107.183 1.075.69 2.154 1.376 3.232 2.062.016.01.038.011.094.027l-.974-7.324.038-.026 5.113 5.59.136-.772c.121-.698.237-1.396.367-2.092.026-.14-.011-.228-.106-.325-1.094-1.13-2.185-2.263-3.276-3.396l-.147-.159c.035-.055.064-.108.1-.157l5.647-7.814c.034-.048.083-.085.126-.127v-.04M22.455 10.614c-.048.24-.082.593-.19.922-.523 1.592-2.18 2.465-3.894 2.071-1.88-.431-3.224-1.89-3.418-3.782-.144-1.4.62-2.749 2.041-3.255 1.145-.408 2.247-.237 3.27.368 1.358.803 2.093 1.995 2.19 3.676zm-8.258-5.917c-.093-.685-.182-1.33-.268-1.977-.114-.858-.228-1.717-.338-2.576-.013-.1-.044-.145-.153-.144-.858.003-1.716.003-2.574.004-.02 0-.039.01-.085.023.051.406.102.812.156 1.218.19 1.425.378 2.849.57 4.273.22 1.628.394 3.264.675 4.882.499 2.864 2.962 5.333 5.854 5.948 1.676.356 3.28.191 4.743-.74 1.46-.927 2.297-2.273 2.488-3.967.27-2.394-.624-4.382-2.348-6.026-1.132-1.08-2.487-1.766-4.05-1.998-1.61-.239-3.124.026-4.482.962-.05.034-.103.064-.188.118M12.798 18.308l-2.821-2.071c-.15.233-.285.466-.442.683-.404.557-.906.973-1.637 1.024-.607.042-1.126-.156-1.54-.597-.37-.395-.418-.957-.072-1.403.38-.49.796-.956 1.221-1.411.705-.753 1.442-1.478 2.142-2.236.637-.689 1.144-1.462 1.301-2.404.187-1.12-.04-2.187-.577-3.171-.994-1.822-2.56-2.88-4.626-3.21-.913-.146-1.823-.117-2.714.142C1.851 3.997 1.03 4.76.5 5.84.313 6.22.17 6.624 0 7.033l3.06 1.615c.035-.084.06-.154.093-.22.174-.343.317-.707.532-1.023.639-.937 1.67-1.222 2.718-.76.268.12.527.288.748.48.675.591.801 1.413.302 2.156-.287.427-.646.81-.995 1.193-.835.914-1.704 1.8-2.52 2.73-.561.642-.943 1.39-1.064 2.25-.132.938.058 1.823.553 2.613 1.23 1.963 3.02 2.985 5.385 2.9 1.348-.048 2.422-.67 3.256-1.703.246-.306.478-.624.73-.956M35.648 7.767c-.156-1.183-.304-2.307-.458-3.43-.008-.057-.053-.134-.102-.157-2.329-1.063-5.395-.915-7.307 1.227-1.028 1.15-1.459 2.516-1.394 4.036.149 3.517 3.105 6.587 6.641 7.016 2.066.251 3.878-.3 5.277-1.882.953-1.078 1.394-2.366 1.329-3.787-.043-.938-.192-1.873-.31-2.807-.168-1.323-.352-2.645-.529-3.967-.006-.047-.016-.094-.026-.153h-2.786c.037.304.071.601.11.898.202 1.527.424 3.052.6 4.582.11.952.041 1.898-.4 2.78-.47.939-1.259 1.435-2.295 1.543-2.145.224-4.186-1.246-4.643-3.328-.302-1.374.174-2.691 1.284-3.42 1.081-.71 2.24-.712 3.418-.251.598.233 1.107.602 1.591 1.1M47.378 16.192l-.38-2.848c-.59 0-1.167.003-1.744-.002-.468-.003-.895-.301-1.036-.732-.055-.168-.075-.349-.099-.526-.293-2.187-.583-4.374-.874-6.562-.074-.551-.145-1.103-.219-1.663h-2.899c.054.42.105.828.16 1.234.188 1.418.376 2.835.567 4.252.165 1.226.312 2.455.507 3.677.26 1.638 1.912 3.093 3.588 3.164.8.035 1.602.006 2.429.006" transform="matrix(1 0 0 -1 0 35.974)"/><path fill="#FFF" fill-rule="nonzero" d="M62.9 3.859v1.207h-.006l-.48-1.207h-.154l-.48 1.207h-.007V3.86h-.242v1.446h.373l.438-1.099.43 1.099h.37V3.859h-.241zm-2.127 1.253V3.859h-.242v1.253h-.46v.193h1.16v-.193h-.458" transform="matrix(1 0 0 -1 0 35.974)"/></g></svg></div>
-    <div class="header-titlewrap">
-      <div class="header-title">PySpark &amp; Databricks Cheatsheet</div>
-      <div class="header-sub">Imports · DataFrames · Functions · Delta Lake · dbutils · Unity Catalog</div>
+    <div class="hdr-logo"><svg class="logo-databricks" viewBox="0 0 300 331" width="24" height="26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#FF3621" d="M283.923 136.449L150.144 213.624L6.88995 131.168L0 134.982V194.844L150.144 281.115L283.923 204.234V235.926L150.144 313.1L6.88995 230.644L0 234.458V244.729L150.144 331L300 244.729V184.867L293.11 181.052L150.144 263.215L16.0766 186.334V154.643L150.144 231.524L300 145.253V86.2713L292.536 81.8697L150.144 163.739L22.9665 90.9663L150.144 17.8998L254.641 78.055L263.828 72.773V65.4371L150.144 0L0 86.2713V95.6613L150.144 181.933L283.923 104.758V136.449Z"/></svg><svg class="logo-spark" viewBox="0 0 68 36" width="60" height="32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="none" fill-rule="evenodd"><path fill="#E25A1C" d="M62.061 17.243c-.058.123-.085.186-.117.245-.85 1.594-1.698 3.19-2.555 4.78-.087.159-.076.254.042.39 1.352 1.558 2.697 3.122 4.044 4.685.047.054.09.113.108.21-.394-.101-.788-.201-1.181-.304-1.634-.427-3.268-.853-4.9-1.285-.152-.04-.221.003-.297.128-.927 1.528-1.86 3.053-2.792 4.578-.048.08-.1.157-.202.223-.075-.407-.152-.814-.225-1.221l-.777-4.314c-.028-.156-.067-.31-.08-.467-.014-.148-.09-.203-.227-.245-1.925-.596-3.848-1.198-5.772-1.8-.084-.026-.167-.06-.257-.141l4.744-1.86c-.058-.045-.096-.08-.138-.108-.984-.628-1.97-1.253-2.95-1.884-.118-.075-.211-.086-.343-.027-1.175.521-2.355 1.033-3.531 1.552-.529.233-1.004.542-1.374.988-.837 1.01-.672 2.158.443 2.86.365.23.78.401 1.192.534 1.886.606 3.779 1.19 5.67 1.777.159.049.233.119.262.288.252 1.44.514 2.877.776 4.315.141.768.216 1.557.595 2.26.146.272.32.537.528.764.75.822 1.799.854 2.593.07.268-.264.498-.576.698-.895.874-1.407 1.735-2.823 2.59-4.24.102-.169.193-.202.38-.153 2.11.558 4.222 1.107 6.333 1.657.436.114.876.155 1.323.073.974-.18 1.4-.91 1.07-1.838-.15-.422-.409-.78-.7-1.116-1.473-1.71-2.944-3.42-4.422-5.125-.121-.14-.124-.24-.04-.396.882-1.64 1.756-3.283 2.634-4.925.21-.393.37-.8.375-1.252.01-1.027-.75-1.867-1.785-2.016-.58-.084-1.118.038-1.66.203-1.323.404-2.648.8-3.974 1.193-.123.037-.17.084-.191.215-.153.92-.319 1.838-.48 2.757-.004.025.003.052.007.109l4.563-1.242" transform="matrix(1 0 0 -1 0 35.974)"/><path fill="#FFF" d="M59.483 3.841c-1.193.002-2.386.008-3.58.003-.157 0-.246.045-.334.177-1.412 2.122-2.83 4.239-4.248 6.357-.045.068-.093.133-.174.246l-.902-6.767h-3.124c.037.3.069.59.107.88.305 2.296.611 4.594.918 6.89.292 2.195.583 4.39.88 6.585.009.065.053.148.107.183 1.075.69 2.154 1.376 3.232 2.062.016.01.038.011.094.027l-.974-7.324.038-.026 5.113 5.59.136-.772c.121-.698.237-1.396.367-2.092.026-.14-.011-.228-.106-.325-1.094-1.13-2.185-2.263-3.276-3.396l-.147-.159c.035-.055.064-.108.1-.157l5.647-7.814c.034-.048.083-.085.126-.127v-.04M22.455 10.614c-.048.24-.082.593-.19.922-.523 1.592-2.18 2.465-3.894 2.071-1.88-.431-3.224-1.89-3.418-3.782-.144-1.4.62-2.749 2.041-3.255 1.145-.408 2.247-.237 3.27.368 1.358.803 2.093 1.995 2.19 3.676zm-8.258-5.917c-.093-.685-.182-1.33-.268-1.977-.114-.858-.228-1.717-.338-2.576-.013-.1-.044-.145-.153-.144-.858.003-1.716.003-2.574.004-.02 0-.039.01-.085.023.051.406.102.812.156 1.218.19 1.425.378 2.849.57 4.273.22 1.628.394 3.264.675 4.882.499 2.864 2.962 5.333 5.854 5.948 1.676.356 3.28.191 4.743-.74 1.46-.927 2.297-2.273 2.488-3.967.27-2.394-.624-4.382-2.348-6.026-1.132-1.08-2.487-1.766-4.05-1.998-1.61-.239-3.124.026-4.482.962-.05.034-.103.064-.188.118M12.798 18.308l-2.821-2.071c-.15.233-.285.466-.442.683-.404.557-.906.973-1.637 1.024-.607.042-1.126-.156-1.54-.597-.37-.395-.418-.957-.072-1.403.38-.49.796-.956 1.221-1.411.705-.753 1.442-1.478 2.142-2.236.637-.689 1.144-1.462 1.301-2.404.187-1.12-.04-2.187-.577-3.171-.994-1.822-2.56-2.88-4.626-3.21-.913-.146-1.823-.117-2.714.142C1.851 3.997 1.03 4.76.5 5.84.313 6.22.17 6.624 0 7.033l3.06 1.615c.035-.084.06-.154.093-.22.174-.343.317-.707.532-1.023.639-.937 1.67-1.222 2.718-.76.268.12.527.288.748.48.675.591.801 1.413.302 2.156-.287.427-.646.81-.995 1.193-.835.914-1.704 1.8-2.52 2.73-.561.642-.943 1.39-1.064 2.25-.132.938.058 1.823.553 2.613 1.23 1.963 3.02 2.985 5.385 2.9 1.348-.048 2.422-.67 3.256-1.703.246-.306.478-.624.73-.956M35.648 7.767c-.156-1.183-.304-2.307-.458-3.43-.008-.057-.053-.134-.102-.157-2.329-1.063-5.395-.915-7.307 1.227-1.028 1.15-1.459 2.516-1.394 4.036.149 3.517 3.105 6.587 6.641 7.016 2.066.251 3.878-.3 5.277-1.882.953-1.078 1.394-2.366 1.329-3.787-.043-.938-.192-1.873-.31-2.807-.168-1.323-.352-2.645-.529-3.967-.006-.047-.016-.094-.026-.153h-2.786c.037.304.071.601.11.898.202 1.527.424 3.052.6 4.582.11.952.041 1.898-.4 2.78-.47.939-1.259 1.435-2.295 1.543-2.145.224-4.186-1.246-4.643-3.328-.302-1.374.174-2.691 1.284-3.42 1.081-.71 2.24-.712 3.418-.251.598.233 1.107.602 1.591 1.1M47.378 16.192l-.38-2.848c-.59 0-1.167.003-1.744-.002-.468-.003-.895-.301-1.036-.732-.055-.168-.075-.349-.099-.526-.293-2.187-.583-4.374-.874-6.562-.074-.551-.145-1.103-.219-1.663h-2.899c.054.42.105.828.16 1.234.188 1.418.376 2.835.567 4.252.165 1.226.312 2.455.507 3.677.26 1.638 1.912 3.093 3.588 3.164.8.035 1.602.006 2.429.006" transform="matrix(1 0 0 -1 0 35.974)"/><path fill="#FFF" fill-rule="nonzero" d="M62.9 3.859v1.207h-.006l-.48-1.207h-.154l-.48 1.207h-.007V3.86h-.242v1.446h.373l.438-1.099.43 1.099h.37V3.859h-.241zm-2.127 1.253V3.859h-.242v1.253h-.46v.193h1.16v-.193h-.458" transform="matrix(1 0 0 -1 0 35.974)"/></g></svg></div>
+    <div class="hdr-titles">
+      <h1 class="hdr-title">PySpark &amp; Databricks Cheatsheet</h1>
+      <div class="hdr-sub">60 cards · newer versions are marked where they matter</div>
     </div>
-    <div class="header-right">
+    <div class="hdr-right">
+      <span class="hdr-badge" data-page="pyspark">Spark 4.1</span><span class="hdr-badge" data-page="databricks" hidden>DBR 18 LTS</span>
       <div id="search-wrap">
-        <input id="search-input" type="search" placeholder="Search…" autocomplete="off" spellcheck="false" aria-label="Search cards">
-        <span id="search-kbd">Ctrl+K</span>
-        <div id="search-results" role="listbox"></div>
+        <input id="search-input" type="search" placeholder="Search…" autocomplete="off" spellcheck="false" role="combobox" aria-label="Search all cards" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list">
+        <kbd id="search-kbd">Ctrl+K</kbd>
+        <div id="search-results" role="listbox" aria-label="Search results"></div>
       </div>
-      <div class="header-badges">
-        <span class="header-badge">PySpark 4.0</span>
-        <span class="header-badge">DBR 17.3 LTS</span>
-      </div>
-      <label class="switch" title="Toggle theme" aria-label="Toggle theme">
-        <input id="theme-input" type="checkbox" />
+      <nav class="page-tabs" aria-label="Pages">
+        <a class="page-tab" href="#page-pyspark" data-page="pyspark">PySpark</a>
+        <a class="page-tab" href="#page-databricks" data-page="databricks">Databricks</a>
+      </nav>
+      <label class="switch" title="Light / dark mode">
+        <input id="theme-input" type="checkbox" role="switch" aria-label="Dark mode" />
         <div class="slider round">
           <div class="sun-moon">
             <svg id="moon-dot-1" class="moon-dot" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
@@ -55,81 +74,113 @@
           </div>
         </div>
       </label>
-      <button id="mob-drawer-btn" aria-label="Open menu" onclick="mobDrawerOpen()">☰</button>
+      <button type="button" id="mob-drawer-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mob-drawer"><svg class="ico" aria-hidden="true"><use href="#bi-list"/></svg></button>
     </div>
   </header>
 
-  <nav id="sidebar">
-    <div id="nav-toggle" onclick="toggleNav()">
-      <span id="nav-label">Contents</span>
-      <span id="nav-icon">✕</span>
-    </div>
-    <div id="nav-body">
-      <div class="nav-section">PySpark</div>
-      <a href="#imports"   class="nav-link">Imports</a>
-      <a href="#session"   class="nav-link">SparkSession</a>
-      <a href="#create"    class="nav-link">Creating DataFrames</a>
-      <a href="#inspect"   class="nav-link">Inspection &amp; basic ops</a>
-      <a href="#functions" class="nav-link">Key functions (F.*)</a>
-      <a href="#groupby"   class="nav-link">GroupBy &amp; aggregations</a>
-      <a href="#joins"     class="nav-link">Joins, sort &amp; dedup</a>
-      <a href="#sql"       class="nav-link">SQL interface</a>
-      <a href="#write"     class="nav-link">Writing data</a>
-      <a href="#perf"      class="nav-link">Performance tips</a>
-      <a href="#variant"   class="nav-link">VARIANT &amp; semi-structured</a>
-      <a href="#plotting"  class="nav-link">Native plotting</a>
-      <a href="#connect"   class="nav-link">Spark Connect</a>
-      <a href="#udtf"      class="nav-link">Python UDTFs</a>
-      <div class="nav-section">Databricks</div>
-      <a href="#magic"     class="nav-link db">Magic commands</a>
-      <a href="#display"   class="nav-link db">Display &amp; output</a>
-      <a href="#dbutils"   class="nav-link db">dbutils</a>
-      <a href="#delta"     class="nav-link db">Delta Lake</a>
-      <a href="#unity"     class="nav-link db">Unity Catalog</a>
-      <a href="#paths"     class="nav-link db">I/O paths &amp; SQL</a>
-      <a href="#clustering" class="nav-link db">Liquid clustering</a>
-      <a href="#lakeflow"   class="nav-link db">Lakeflow pipelines</a>
-    </div>
-  </nav>
+  <div id="side-row">
+    <nav id="sidebar" aria-label="Sections">
+      <button type="button" id="nav-toggle" aria-expanded="true" aria-controls="nav-body" title="Show or hide the sidebar ( [ )">
+        <span id="nav-label">Contents</span><svg class="ico" aria-hidden="true"><use href="#bi-layout-sidebar"/></svg>
+      </button>
+      <div id="nav-body">
+        <a class="nav-page-btn" href="#page-pyspark" data-page="pyspark"><svg class="ico pg-arrow" aria-hidden="true"><use href="#bi-chevron-down"/></svg>PySpark</a>
+        <div class="nav-page-links" data-page="pyspark">
+          <a class="nav-section" href="#imports">Imports</a>
+          <a class="nav-link" href="#c-imports">Core imports</a>
+          <a class="nav-link" href="#c-types">Common types</a>
+          <a class="nav-link" href="#c-ml">ML pipelines</a>
+          <a class="nav-section" href="#session">SparkSession</a>
+          <a class="nav-link" href="#c-session">Create or get a session</a>
+          <a class="nav-link" href="#c-config">Useful config</a>
+          <a class="nav-link" href="#c-connect">Spark Connect</a>
+          <a class="nav-section" href="#create">Creating DataFrames</a>
+          <a class="nav-link" href="#c-fromdata">From Python data</a>
+          <a class="nav-link" href="#c-fromfiles">From files</a>
+          <a class="nav-link" href="#c-schema">Define a schema</a>
+          <a class="nav-section" href="#inspect">Inspect &amp; Transform</a>
+          <a class="nav-link" href="#c-inspect">Inspect</a>
+          <a class="nav-link" href="#c-select">Select &amp; filter</a>
+          <a class="nav-link" href="#c-columns">Add, rename &amp; drop columns</a>
+          <a class="nav-section" href="#functions">Column Functions (F.*)</a>
+          <a class="nav-link" href="#c-string">Strings</a>
+          <a class="nav-link" href="#c-datetime">Dates &amp; times</a>
+          <a class="nav-link" href="#c-math">Math &amp; conditions</a>
+          <a class="nav-link" href="#c-agg">Aggregates</a>
+          <a class="nav-link" href="#c-array">Arrays &amp; maps</a>
+          <a class="nav-section" href="#udfs">Your Own Functions</a>
+          <a class="nav-link" href="#c-udf">Python UDFs</a>
+          <a class="nav-link" href="#c-pandasudf">pandas &amp; Arrow UDFs</a>
+          <a class="nav-link" href="#c-udtf">Python UDTFs</a>
+          <a class="nav-section" href="#groupby">GroupBy &amp; Windows</a>
+          <a class="nav-link" href="#c-groupby">groupBy &amp; pivot</a>
+          <a class="nav-link" href="#c-window">Window functions</a>
+          <a class="nav-section" href="#joins">Joins, Sort &amp; Dedup</a>
+          <a class="nav-link" href="#c-joins">Joins</a>
+          <a class="nav-link" href="#c-sort">Sort, dedup &amp; nulls</a>
+          <a class="nav-link" href="#c-union">Union &amp; set operations</a>
+          <a class="nav-section" href="#sql">SQL</a>
+          <a class="nav-link" href="#c-sql">Views &amp; queries</a>
+          <a class="nav-link" href="#c-modernsql">Modern SQL</a>
+          <a class="nav-link" href="#c-scripting">SQL scripts &amp; variables</a>
+          <a class="nav-link" href="#c-catalog">Catalog</a>
+          <a class="nav-section" href="#write">Writing Data</a>
+          <a class="nav-link" href="#c-write">Save modes &amp; formats</a>
+          <a class="nav-link" href="#c-saveastable">Tables &amp; JDBC</a>
+          <a class="nav-section" href="#streaming">Structured Streaming</a>
+          <a class="nav-link" href="#c-stream">Read &amp; write a stream</a>
+          <a class="nav-link" href="#c-watermark">Windows &amp; late data</a>
+          <a class="nav-section" href="#perf">Performance</a>
+          <a class="nav-link" href="#c-cache">Caching &amp; partitions</a>
+          <a class="nav-link" href="#c-explain">Explain &amp; debug</a>
+          <a class="nav-section" href="#variant">Semi-structured &amp; Plots</a>
+          <a class="nav-link" href="#c-variant">VARIANT</a>
+          <a class="nav-link" href="#c-plot">.plot API</a>
+        </div>
+        <a class="nav-page-btn" href="#page-databricks" data-page="databricks"><svg class="ico pg-arrow" aria-hidden="true"><use href="#bi-chevron-down"/></svg>Databricks</a>
+        <div class="nav-page-links" data-page="databricks" hidden>
+          <a class="nav-section" href="#magic">Notebook Magic</a>
+          <a class="nav-link" href="#c-magic">Cell magics</a>
+          <a class="nav-link" href="#c-pip">Install packages</a>
+          <a class="nav-section" href="#display">Display &amp; Widgets</a>
+          <a class="nav-link" href="#c-display">display()</a>
+          <a class="nav-link" href="#c-widgets">Widgets</a>
+          <a class="nav-section" href="#dbutils">dbutils</a>
+          <a class="nav-link" href="#c-dbfs">Files (dbutils.fs)</a>
+          <a class="nav-link" href="#c-secrets">Secrets</a>
+          <a class="nav-link" href="#c-notebook">Run &amp; exit notebooks</a>
+          <a class="nav-link" href="#c-help">Help</a>
+          <a class="nav-section" href="#delta">Delta Lake</a>
+          <a class="nav-link" href="#c-delta">Read &amp; write</a>
+          <a class="nav-link" href="#c-merge">Update, delete &amp; merge</a>
+          <a class="nav-link" href="#c-timetravel">Time travel</a>
+          <a class="nav-link" href="#c-cdf">Change data feed</a>
+          <a class="nav-link" href="#c-optimize">OPTIMIZE &amp; VACUUM</a>
+          <a class="nav-link" href="#c-ddl">Create tables (DDL)</a>
+          <a class="nav-link" href="#c-autooptimize">Auto-optimize</a>
+          <a class="nav-link" href="#c-clustering">Liquid clustering</a>
+          <a class="nav-section" href="#unity">Unity Catalog</a>
+          <a class="nav-link" href="#c-unity">Catalogs &amp; schemas</a>
+          <a class="nav-link" href="#c-volumes">Volumes</a>
+          <a class="nav-link" href="#c-grants">Grants</a>
+          <a class="nav-section" href="#paths">Paths &amp; SQL</a>
+          <a class="nav-link" href="#c-paths">Path prefixes</a>
+          <a class="nav-link" href="#c-sparksql">spark.sql() in jobs</a>
+          <a class="nav-section" href="#ingest">Ingestion &amp; Pipelines</a>
+          <a class="nav-link" href="#c-autoloader">Auto Loader</a>
+          <a class="nav-link" href="#c-lakeflow">Lakeflow pipelines</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</div>
 
-  <!-- ═══ Mobile right drawer ═══ -->
-  <div id="mob-overlay" onclick="mobDrawerClose()"></div>
-  <div id="mob-drawer">
-    <div id="mob-drawer-hdr">
-      <span id="mob-drawer-title">Navigation</span>
-      <button id="mob-drawer-close" onclick="mobDrawerClose()" aria-label="Close menu">✕</button>
-    </div>
-    <div id="mob-drawer-body">
-      <div class="mob-drawer-section-label">PySpark</div>
-      <a href="#imports"   class="mob-nav-link" onclick="mobDrawerClose()">Imports</a>
-      <a href="#session"   class="mob-nav-link" onclick="mobDrawerClose()">SparkSession</a>
-      <a href="#create"    class="mob-nav-link" onclick="mobDrawerClose()">Creating DataFrames</a>
-      <a href="#inspect"   class="mob-nav-link" onclick="mobDrawerClose()">Inspection &amp; basic ops</a>
-      <a href="#functions" class="mob-nav-link" onclick="mobDrawerClose()">Key functions (F.*)</a>
-      <a href="#groupby"   class="mob-nav-link" onclick="mobDrawerClose()">GroupBy &amp; aggregations</a>
-      <a href="#joins"     class="mob-nav-link" onclick="mobDrawerClose()">Joins, sort &amp; dedup</a>
-      <a href="#sql"       class="mob-nav-link" onclick="mobDrawerClose()">SQL interface</a>
-      <a href="#write"     class="mob-nav-link" onclick="mobDrawerClose()">Writing data</a>
-      <a href="#perf"      class="mob-nav-link" onclick="mobDrawerClose()">Performance tips</a>
-      <a href="#variant"   class="mob-nav-link" onclick="mobDrawerClose()">VARIANT &amp; semi-structured</a>
-      <a href="#plotting"  class="mob-nav-link" onclick="mobDrawerClose()">Native plotting</a>
-      <a href="#connect"   class="mob-nav-link" onclick="mobDrawerClose()">Spark Connect</a>
-      <a href="#udtf"      class="mob-nav-link" onclick="mobDrawerClose()">Python UDTFs</a>
-      <div class="mob-drawer-section-label">Databricks</div>
-      <a href="#magic"   class="mob-nav-link db" onclick="mobDrawerClose()">Magic commands</a>
-      <a href="#display" class="mob-nav-link db" onclick="mobDrawerClose()">Display &amp; output</a>
-      <a href="#dbutils" class="mob-nav-link db" onclick="mobDrawerClose()">dbutils</a>
-      <a href="#delta"   class="mob-nav-link db" onclick="mobDrawerClose()">Delta Lake</a>
-      <a href="#unity"   class="mob-nav-link db" onclick="mobDrawerClose()">Unity Catalog</a>
-      <a href="#paths"   class="mob-nav-link db" onclick="mobDrawerClose()">I/O paths &amp; SQL</a>
-      <a href="#clustering" class="mob-nav-link db" onclick="mobDrawerClose()">Liquid clustering</a>
-      <a href="#lakeflow"   class="mob-nav-link db" onclick="mobDrawerClose()">Lakeflow pipelines</a>
-      <div class="mob-drawer-divider"></div>
-      <div class="mob-drawer-section-label">Theme</div>
-      <div id="mob-theme-row">
-        <span id="mob-theme-label">Dark mode</span>
-        <label class="switch" title="Toggle theme" aria-label="Toggle theme">
-        <input id="theme-input-mob" type="checkbox" />
+<!-- ══ Mobile menu (its links are copied from the sidebar) ══ -->
+<div id="mob-overlay"></div>
+<div id="mob-drawer" role="dialog" aria-label="Menu" inert>
+  <div id="mob-drawer-hdr">
+    <div id="mob-theme-row"><span id="mob-theme-label">Dark mode</span><label class="switch" title="Light / dark mode">
+        <input id="theme-input-mob" type="checkbox" role="switch" aria-label="Dark mode" />
         <div class="slider round">
           <div class="sun-moon">
             <svg id="mob-moon-dot-1" class="moon-dot" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
@@ -152,247 +203,239 @@
             <svg id="mob-star-4" class="star" viewBox="0 0 20 20"><path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path></svg>
           </div>
         </div>
-      </label>
-      </div>
-      <div class="mob-drawer-divider"></div>
-      <div class="mob-drawer-section-label">Shortcuts</div>
-      <div class="mob-shortcut-row"><kbd>[</kbd><span>toggle sidebar</span></div>
-      <div class="mob-shortcut-row"><kbd>Ctrl+K</kbd><span>search</span></div>
-      <div class="mob-shortcut-row"><kbd>Esc</kbd><span>close panel</span></div>
-    </div>
+      </label></div>
+    <button type="button" id="mob-drawer-close" aria-label="Close menu"><svg class="ico" aria-hidden="true"><use href="#bi-x-lg"/></svg></button>
   </div>
+  <nav id="mob-nav" aria-label="Menu"></nav>
+</div>
 
-</div><!-- end #chrome -->
-
-<!-- ═══ SCROLLABLE CONTENT ═══ -->
 <div id="main-wrapper">
 <main>
+<div class="page-panel active" id="page-pyspark">
+  <h2 class="part-heading"><span>01</span> PySpark</h2>
+  <p class="part-sub">Standard Spark API: works on any Spark cluster, Databricks included</p>
 
-<div data-part="pyspark">
-<!-- ─── PART 1: PYSPARK ─── -->
-  <h2 class="part-heading">PySpark <span>Core</span></h2>
-  <p class="part-sub">Standard API — works on any Spark cluster. Click any card for details.</p>
-
-  <!-- IMPORTS -->
-  <div class="section" id="imports">
-    <div class="section-header">
-      <span class="section-title">Imports</span>
-    </div>
+  <section class="section" id="imports">
+    <h3 class="section-title">Imports</h3>
     <div class="card-grid">
-
-      <div class="card">
-        <div class="card-label">core</div>
+      <article class="card" id="c-imports" data-key="imports::core imports">
+        <h4 class="card-label"><button type="button" class="card-open">Core imports</button></h4>
         <pre><span class="kw">from</span> pyspark.sql <span class="kw">import</span> SparkSession
 <span class="kw">from</span> pyspark.sql <span class="kw">import</span> functions <span class="kw">as</span> F
 <span class="kw">from</span> pyspark.sql <span class="kw">import</span> Window
 <span class="kw">from</span> pyspark.sql.types <span class="kw">import</span> *</pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">common types</div>
+      </article>
+      <article class="card" id="c-types" data-key="imports::common types">
+        <h4 class="card-label"><button type="button" class="card-open">Common types</button></h4>
         <pre><span class="kw">from</span> pyspark.sql.types <span class="kw">import</span> (
   StructType, StructField,
   StringType, IntegerType,
   FloatType, DoubleType,
   BooleanType, DateType,
   TimestampType, ArrayType,
-  MapType, LongType
+  MapType, LongType,
+  DecimalType, TimestampNTZType
 )</pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">ml &amp; streaming</div>
+      </article>
+      <article class="card" id="c-ml" data-key="imports::ml pipelines">
+        <h4 class="card-label"><button type="button" class="card-open">ML pipelines</button></h4>
         <pre><span class="kw">from</span> pyspark.ml <span class="kw">import</span> Pipeline
 <span class="kw">from</span> pyspark.ml.feature <span class="kw">import</span> VectorAssembler
-<span class="kw">from</span> pyspark.ml.classification <span class="kw">import</span> ...
-<span class="kw">from</span> pyspark.streaming <span class="kw">import</span> StreamingContext</pre>
-      </div>
+<span class="kw">from</span> pyspark.ml.classification <span class="kw">import</span> (
+  LogisticRegression)
 
+pipe = <span class="fn">Pipeline</span>(stages=[
+  <span class="fn">VectorAssembler</span>(inputCols=[<span class="st">"age"</span>, <span class="st">"pay"</span>],
+                  outputCol=<span class="st">"features"</span>),
+  <span class="fn">LogisticRegression</span>(labelCol=<span class="st">"churn"</span>)])
+model = pipe.<span class="fn">fit</span>(train_df)
+model.<span class="fn">transform</span>(test_df)</pre>
+      </article>
     </div>
-  </div>
+  </section>
 
-  <!-- SPARKSESSION -->
-  <div class="section" id="session">
-    <div class="section-header">
-      <span class="section-title">SparkSession</span>
-    </div>
+  <section class="section" id="session">
+    <h3 class="section-title">SparkSession</h3>
     <div class="card-grid">
-
-      <div class="card">
-        <div class="card-label">create / get</div>
+      <article class="card" id="c-session" data-key="sparksession::create or get a session">
+        <h4 class="card-label"><button type="button" class="card-open">Create or get a session</button></h4>
         <pre>spark = (SparkSession
-  .<span class="fn">builder</span>
+  .builder
   .<span class="fn">appName</span>(<span class="st">"MyApp"</span>)
   .<span class="fn">master</span>(<span class="st">"local[*]"</span>)
   .<span class="fn">config</span>(<span class="st">"spark.sql.shuffle.partitions"</span>, <span class="st">"8"</span>)
   .<span class="fn">getOrCreate</span>())
 
-sc = spark.sparkContext  <span class="cm"># SparkContext</span></pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">useful config</div>
-        <pre>spark.conf.<span class="fn">set</span>(<span class="st">"spark.sql.shuffle.partitions"</span>, 200)
+sc = spark.sparkContext  <span class="cm"># classic Spark only</span></pre>
+      </article>
+      <article class="card" id="c-config" data-key="sparksession::useful config">
+        <h4 class="card-label"><button type="button" class="card-open">Useful config</button></h4>
+        <pre>spark.conf.<span class="fn">set</span>(<span class="st">"spark.sql.shuffle.partitions"</span>, <span class="bi">200</span>)
 spark.conf.<span class="fn">get</span>(<span class="st">"spark.sql.shuffle.partitions"</span>)
 
 spark.<span class="fn">stop</span>()           <span class="cm"># stop the session</span>
 spark.version          <span class="cm"># PySpark version</span></pre>
-      </div>
+      </article>
+      <article class="card" id="c-connect" data-key="sparksession::spark connect">
+        <h4 class="card-label"><button type="button" class="card-open">Spark Connect</button><span class="new-badge">4.0+</span></h4>
+        <pre><span class="cm"># Thin client (~1.5MB, no JVM):</span>
+<span class="cm"># pip install pyspark-client</span>
 
-    </div>
-  </div>
+<span class="kw">from</span> pyspark.sql <span class="kw">import</span> SparkSession
 
-  <!-- CREATING DATAFRAMES -->
-  <div class="section" id="create">
-    <div class="section-header">
-      <span class="section-title">Creating DataFrames</span>
+spark = (SparkSession.builder
+  .<span class="fn">remote</span>(<span class="st">"sc://spark-host:15002"</span>)
+  .<span class="fn">getOrCreate</span>())
+
+<span class="cm"># DataFrame API identical afterwards</span>
+spark.read.<span class="fn">table</span>(<span class="st">"sales"</span>).<span class="fn">show</span>()</pre>
+      </article>
     </div>
+  </section>
+
+  <section class="section" id="create">
+    <h3 class="section-title">Creating DataFrames</h3>
     <div class="card-grid">
-
-      <div class="card">
-        <div class="card-label">from data</div>
+      <article class="card" id="c-fromdata" data-key="creating dataframes::from python data">
+        <h4 class="card-label"><button type="button" class="card-open">From Python data</button></h4>
         <pre><span class="cm"># from list of tuples</span>
 df = spark.<span class="fn">createDataFrame</span>(
-  [(1, <span class="st">"Alice"</span>), (2, <span class="st">"Bob"</span>)],
+  [(<span class="bi">1</span>, <span class="st">"Alice"</span>), (<span class="bi">2</span>, <span class="st">"Bob"</span>)],
   schema=[<span class="st">"id"</span>, <span class="st">"name"</span>]
 )
 <span class="cm"># from list of dicts</span>
 df = spark.<span class="fn">createDataFrame</span>([
-  {<span class="st">"id"</span>: 1, <span class="st">"name"</span>: <span class="st">"Alice"</span>}
+  {<span class="st">"id"</span>: <span class="bi">1</span>, <span class="st">"name"</span>: <span class="st">"Alice"</span>}
 ])
 <span class="cm"># from Pandas</span>
 df = spark.<span class="fn">createDataFrame</span>(pandas_df)</pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">from files</div>
+      </article>
+      <article class="card" id="c-fromfiles" data-key="creating dataframes::from files">
+        <h4 class="card-label"><button type="button" class="card-open">From files</button></h4>
         <pre>df = spark.read.<span class="fn">csv</span>(<span class="st">"path.csv"</span>, header=<span class="kw">True</span>,
                      inferSchema=<span class="kw">True</span>)
 df = spark.read.<span class="fn">json</span>(<span class="st">"path.json"</span>)
 df = spark.read.<span class="fn">parquet</span>(<span class="st">"path.parquet"</span>)
 df = spark.read.<span class="fn">orc</span>(<span class="st">"path.orc"</span>)
 df = spark.read.<span class="fn">text</span>(<span class="st">"path.txt"</span>)
+df = spark.read.<span class="fn">xml</span>(<span class="st">"path.xml"</span>,   <span class="cm"># 4.0+</span>
+                    rowTag=<span class="st">"book"</span>)
 <span class="cm"># with explicit schema</span>
 df = spark.read.<span class="fn">schema</span>(schema).<span class="fn">csv</span>(...)</pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">define schema</div>
+      </article>
+      <article class="card" id="c-schema" data-key="creating dataframes::define a schema">
+        <h4 class="card-label"><button type="button" class="card-open">Define a schema</button></h4>
         <pre>schema = <span class="fn">StructType</span>([
   <span class="fn">StructField</span>(<span class="st">"id"</span>,   <span class="fn">IntegerType</span>(), <span class="kw">False</span>),
   <span class="fn">StructField</span>(<span class="st">"name"</span>, <span class="fn">StringType</span>(),  <span class="kw">True</span>),
   <span class="fn">StructField</span>(<span class="st">"age"</span>,  <span class="fn">IntegerType</span>(), <span class="kw">True</span>),
 ])
-<span class="cm"># nullable = True/False (3rd arg)</span></pre>
-      </div>
+<span class="cm"># 3rd argument: nullable</span>
 
+<span class="cm"># Shorter: the same schema as a string</span>
+schema = <span class="st">"id INT NOT NULL, name STRING, age INT"</span></pre>
+      </article>
     </div>
-  </div>
+  </section>
 
-  <!-- INSPECTION -->
-  <div class="section" id="inspect">
-    <div class="section-header">
-      <span class="section-title">Inspection &amp; basic ops</span>
-    </div>
+  <section class="section" id="inspect">
+    <h3 class="section-title">Inspect &amp; Transform</h3>
     <div class="card-grid">
-
-      <div class="card">
-        <div class="card-label">inspect</div>
-        <pre>df.<span class="fn">show</span>(5)             <span class="cm"># print first n rows</span>
+      <article class="card" id="c-inspect" data-key="inspect &amp; transform::inspect">
+        <h4 class="card-label"><button type="button" class="card-open">Inspect</button></h4>
+        <pre>df.<span class="fn">show</span>(<span class="bi">5</span>)             <span class="cm"># print first n rows</span>
 df.<span class="fn">show</span>(truncate=<span class="kw">False</span>)
 df.<span class="fn">printSchema</span>()       <span class="cm"># tree schema</span>
-df.<span class="fn">dtypes</span>              <span class="cm"># list of (col, type)</span>
-df.<span class="fn">columns</span>             <span class="cm"># list of column names</span>
-df.<span class="fn">schema</span>              <span class="cm"># StructType</span>
+df.dtypes              <span class="cm"># list of (col, type)</span>
+df.columns             <span class="cm"># list of column names</span>
+df.schema              <span class="cm"># StructType</span>
 df.<span class="fn">count</span>()             <span class="cm"># row count</span>
 df.<span class="fn">describe</span>().<span class="fn">show</span>()   <span class="cm"># summary stats</span>
 df.<span class="fn">summary</span>().<span class="fn">show</span>()   <span class="cm"># extended stats</span></pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">select &amp; filter</div>
+      </article>
+      <article class="card" id="c-select" data-key="inspect &amp; transform::select &amp; filter">
+        <h4 class="card-label"><button type="button" class="card-open">Select &amp; filter</button></h4>
         <pre>df.<span class="fn">select</span>(<span class="st">"col1"</span>, <span class="st">"col2"</span>)
 df.<span class="fn">select</span>(df.col1, F.<span class="fn">col</span>(<span class="st">"col2"</span>))
 
-df.<span class="fn">filter</span>(F.<span class="fn">col</span>(<span class="st">"age"</span>) &gt; 30)
+df.<span class="fn">filter</span>(F.<span class="fn">col</span>(<span class="st">"age"</span>) &gt; <span class="bi">30</span>)
 df.<span class="fn">where</span>(<span class="st">"age &gt; 30"</span>)      <span class="cm"># SQL string</span>
 df.<span class="fn">filter</span>(
-  (F.<span class="fn">col</span>(<span class="st">"age"</span>) &gt; 18) &amp;
+  (F.<span class="fn">col</span>(<span class="st">"age"</span>) &gt; <span class="bi">18</span>) &amp;
   (F.<span class="fn">col</span>(<span class="st">"city"</span>) == <span class="st">"NYC"</span>)
 )</pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">add / rename / drop cols</div>
-        <pre>df.<span class="fn">withColumn</span>(<span class="st">"new"</span>, F.<span class="fn">col</span>(<span class="st">"a"</span>) * 2)
+      </article>
+      <article class="card" id="c-columns" data-key="inspect &amp; transform::add, rename &amp; drop columns">
+        <h4 class="card-label"><button type="button" class="card-open">Add, rename &amp; drop columns</button></h4>
+        <pre>df.<span class="fn">withColumn</span>(<span class="st">"new"</span>, F.<span class="fn">col</span>(<span class="st">"a"</span>) * <span class="bi">2</span>)
+df.<span class="fn">withColumns</span>({          <span class="cm"># several at once</span>
+  <span class="st">"b2"</span>: F.<span class="fn">col</span>(<span class="st">"b"</span>) * <span class="bi">2</span>,
+  <span class="st">"c2"</span>: F.<span class="fn">col</span>(<span class="st">"c"</span>) + <span class="bi">1</span>})
 df.<span class="fn">withColumnRenamed</span>(<span class="st">"old"</span>, <span class="st">"new"</span>)
 df.<span class="fn">drop</span>(<span class="st">"col1"</span>, <span class="st">"col2"</span>)
 df.<span class="fn">toDF</span>(*[<span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>])   <span class="cm"># rename all</span>
 <span class="cm"># cast type</span>
 df.<span class="fn">withColumn</span>(<span class="st">"age"</span>,
   F.<span class="fn">col</span>(<span class="st">"age"</span>).<span class="fn">cast</span>(<span class="fn">IntegerType</span>()))</pre>
-      </div>
-
+      </article>
     </div>
-  </div>
+  </section>
 
-  <!-- KEY FUNCTIONS -->
-  <div class="section" id="functions">
-    <div class="section-header">
-      <span class="section-title">Key functions (F.*)</span>
-    </div>
+  <section class="section" id="functions">
+    <h3 class="section-title">Column Functions (F.*)</h3>
     <div class="card-grid">
-
-      <div class="card">
-        <div class="card-label">string</div>
+      <article class="card" id="c-string" data-key="column functions (f.*)::strings">
+        <h4 class="card-label"><button type="button" class="card-open">Strings</button></h4>
         <pre>F.<span class="fn">upper</span>(<span class="st">"col"</span>)   F.<span class="fn">lower</span>(<span class="st">"col"</span>)
 F.<span class="fn">trim</span>(<span class="st">"col"</span>)    F.<span class="fn">ltrim</span>()  F.<span class="fn">rtrim</span>()
-F.<span class="fn">length</span>(<span class="st">"col"</span>)  F.<span class="fn">substr</span>(<span class="st">"col"</span>, 1, 3)
+F.<span class="fn">length</span>(<span class="st">"col"</span>)  F.<span class="fn">substring</span>(<span class="st">"col"</span>, <span class="bi">1</span>, <span class="bi">3</span>)
 F.<span class="fn">concat</span>(c1, c2) F.<span class="fn">concat_ws</span>(<span class="st">"-"</span>, c1, c2)
 F.<span class="fn">split</span>(<span class="st">"col"</span>, <span class="st">","</span>)
 F.<span class="fn">regexp_replace</span>(<span class="st">"col"</span>, <span class="st">"pat"</span>, <span class="st">"rep"</span>)
-F.<span class="fn">regexp_extract</span>(<span class="st">"col"</span>, <span class="st">"pat"</span>, 0)
+F.<span class="fn">regexp_extract</span>(<span class="st">"col"</span>, <span class="st">"pat"</span>, <span class="bi">0</span>)
 F.<span class="fn">like</span>() / F.<span class="fn">rlike</span>()</pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">date &amp; time</div>
+      </article>
+      <article class="card" id="c-datetime" data-key="column functions (f.*)::dates &amp; times">
+        <h4 class="card-label"><button type="button" class="card-open">Dates &amp; times</button></h4>
         <pre>F.<span class="fn">current_date</span>()
 F.<span class="fn">current_timestamp</span>()
 F.<span class="fn">to_date</span>(<span class="st">"col"</span>, <span class="st">"yyyy-MM-dd"</span>)
 F.<span class="fn">to_timestamp</span>(<span class="st">"col"</span>, <span class="st">"fmt"</span>)
+F.<span class="fn">try_to_timestamp</span>(<span class="st">"col"</span>, F.<span class="fn">lit</span>(<span class="st">"fmt"</span>))
 F.<span class="fn">date_format</span>(<span class="st">"col"</span>, <span class="st">"yyyy-MM"</span>)
 F.<span class="fn">datediff</span>(end, start)
-F.<span class="fn">date_add</span>(<span class="st">"col"</span>, 7)
+F.<span class="fn">date_add</span>(<span class="st">"col"</span>, <span class="bi">7</span>)
 F.<span class="fn">year</span>() F.<span class="fn">month</span>() F.<span class="fn">dayofmonth</span>()
 F.<span class="fn">hour</span>() F.<span class="fn">minute</span>() F.<span class="fn">second</span>()</pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">math &amp; logic</div>
+      </article>
+      <article class="card" id="c-math" data-key="column functions (f.*)::math &amp; conditions">
+        <h4 class="card-label"><button type="button" class="card-open">Math &amp; conditions</button></h4>
         <pre>F.<span class="fn">abs</span>()  F.<span class="fn">round</span>()  F.<span class="fn">ceil</span>()  F.<span class="fn">floor</span>()
-F.<span class="fn">sqrt</span>()  F.<span class="fn">pow</span>(col, 2)  F.<span class="fn">log</span>()
+F.<span class="fn">bround</span>()  <span class="cm"># half to even</span>
+F.<span class="fn">sqrt</span>()  F.<span class="fn">pow</span>(col, <span class="bi">2</span>)  F.<span class="fn">log</span>()
 F.<span class="fn">greatest</span>(c1, c2)  F.<span class="fn">least</span>(c1, c2)
 F.<span class="fn">when</span>(cond, val).<span class="fn">otherwise</span>(val2)
 F.<span class="fn">isnull</span>(<span class="st">"col"</span>)  F.<span class="fn">isnotnull</span>(<span class="st">"col"</span>)
 F.<span class="fn">coalesce</span>(c1, c2, ...)  <span class="cm"># first non-null</span>
-F.<span class="fn">lit</span>(42)                 <span class="cm"># literal value</span>
+F.<span class="fn">try_divide</span>(a, b)        <span class="cm"># NULL if b is 0</span>
+F.<span class="fn">lit</span>(<span class="bi">42</span>)                 <span class="cm"># literal value</span>
 F.<span class="fn">col</span>(<span class="st">"name"</span>)             <span class="cm"># column ref</span></pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">aggregate</div>
+      </article>
+      <article class="card" id="c-agg" data-key="column functions (f.*)::aggregates">
+        <h4 class="card-label"><button type="button" class="card-open">Aggregates</button></h4>
         <pre>F.<span class="fn">count</span>()  F.<span class="fn">countDistinct</span>()
 F.<span class="fn">sum</span>()    F.<span class="fn">avg</span>()    F.<span class="fn">mean</span>()
 F.<span class="fn">min</span>()    F.<span class="fn">max</span>()
 F.<span class="fn">stddev</span>()   F.<span class="fn">variance</span>()
 F.<span class="fn">collect_list</span>()  F.<span class="fn">collect_set</span>()
 F.<span class="fn">first</span>()  F.<span class="fn">last</span>()
-F.<span class="fn">approx_count_distinct</span>()</pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">array &amp; map</div>
+F.<span class="fn">approx_count_distinct</span>()
+F.<span class="fn">median</span>(<span class="st">"pay"</span>)  F.<span class="fn">mode</span>(<span class="st">"dept"</span>)
+F.<span class="fn">max_by</span>(<span class="st">"name"</span>, <span class="st">"pay"</span>)  <span class="cm"># name with top pay</span>
+F.<span class="fn">listagg</span>(<span class="st">"name"</span>, F.<span class="fn">lit</span>(<span class="st">", "</span>))    <span class="cm"># 4.0+</span></pre>
+      </article>
+      <article class="card" id="c-array" data-key="column functions (f.*)::arrays &amp; maps">
+        <h4 class="card-label"><button type="button" class="card-open">Arrays &amp; maps</button></h4>
         <pre>F.<span class="fn">array</span>(c1, c2)    F.<span class="fn">array_contains</span>()
 F.<span class="fn">explode</span>(<span class="st">"arr_col"</span>)   <span class="cm"># row per element</span>
 F.<span class="fn">explode_outer</span>()       <span class="cm"># keeps nulls</span>
@@ -400,37 +443,72 @@ F.<span class="fn">posexplode</span>()          <span class="cm"># with index</s
 F.<span class="fn">size</span>(<span class="st">"arr_col"</span>)
 F.<span class="fn">map_keys</span>()  F.<span class="fn">map_values</span>()
 F.<span class="fn">create_map</span>(k1, v1, k2, v2)
-F.<span class="fn">flatten</span>(<span class="st">"nested_arr"</span>)</pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">udf</div>
-        <pre><span class="cm"># define a UDF</span>
-@F.<span class="fn">udf</span>(<span class="fn">StringType</span>())
-<span class="kw">def</span> <span class="fn">my_udf</span>(val):
-    <span class="kw">return</span> val.<span class="fn">upper</span>()
-
-df.<span class="fn">withColumn</span>(<span class="st">"out"</span>, <span class="fn">my_udf</span>(F.<span class="fn">col</span>(<span class="st">"name"</span>)))
-
-<span class="cm"># pandas UDF (vectorized, faster)</span>
-<span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> pandas_udf
-@<span class="fn">pandas_udf</span>(<span class="st">"double"</span>)
-<span class="kw">def</span> <span class="fn">fast_udf</span>(s: pd.Series) -&gt; pd.Series:
-    <span class="kw">return</span> s * 2</pre>
-      </div>
-
+F.<span class="fn">flatten</span>(<span class="st">"nested_arr"</span>)
+F.<span class="fn">transform</span>(<span class="st">"arr"</span>, <span class="kw">lambda</span> x: x * <span class="bi">2</span>)
+F.<span class="fn">filter</span>(<span class="st">"arr"</span>, <span class="kw">lambda</span> x: x &gt; <span class="bi">0</span>)</pre>
+      </article>
     </div>
-  </div>
+  </section>
 
-  <!-- GROUPBY -->
-  <div class="section" id="groupby">
-    <div class="section-header">
-      <span class="section-title">GroupBy &amp; aggregations</span>
-    </div>
+  <section class="section" id="udfs">
+    <h3 class="section-title">Your Own Functions</h3>
     <div class="card-grid">
+      <article class="card" id="c-udf" data-key="your own functions::python udfs">
+        <h4 class="card-label"><button type="button" class="card-open">Python UDFs</button></h4>
+        <pre><span class="de">@F.udf</span>(<span class="st">"string"</span>)
+<span class="kw">def</span> <span class="fn">clean</span>(name):
+    <span class="kw">return</span> name.<span class="fn">strip</span>().<span class="fn">title</span>() <span class="kw">if</span> name <span class="kw">else</span> <span class="kw">None</span>
 
-      <div class="card">
-        <div class="card-label">groupby</div>
+df.<span class="fn">withColumn</span>(<span class="st">"name"</span>, <span class="fn">clean</span>(<span class="st">"name"</span>))
+
+<span class="cm"># Use it from SQL too</span>
+spark.udf.<span class="fn">register</span>(<span class="st">"clean"</span>, clean)
+spark.<span class="fn">sql</span>(<span class="st">"SELECT clean(name) FROM users"</span>)
+
+<span class="cm"># Arrow transfer: on by default in 4.2+</span>
+<span class="de">@F.udf</span>(<span class="st">"string"</span>, useArrow=<span class="kw">True</span>)
+<span class="kw">def</span> <span class="fn">clean_fast</span>(name): ...</pre>
+      </article>
+      <article class="card" id="c-pandasudf" data-key="your own functions::pandas &amp; arrow udfs">
+        <h4 class="card-label"><button type="button" class="card-open">pandas &amp; Arrow UDFs</button><span class="new-badge">Arrow 4.1+</span></h4>
+        <pre><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+<span class="de">@F.pandas_udf</span>(<span class="st">"double"</span>)
+<span class="kw">def</span> <span class="fn">with_tax</span>(price: pd.Series) -&gt; pd.Series:
+    <span class="kw">return</span> price * <span class="bi">1.2</span>
+
+<span class="cm"># Arrow arrays, no pandas (Spark 4.1+)</span>
+<span class="kw">import</span> pyarrow <span class="kw">as</span> pa, pyarrow.compute <span class="kw">as</span> pc
+
+<span class="de">@F.arrow_udf</span>(<span class="st">"double"</span>)
+<span class="kw">def</span> <span class="fn">with_tax2</span>(price: pa.Array) -&gt; pa.Array:
+    <span class="kw">return</span> pc.<span class="fn">multiply</span>(price, <span class="bi">1.2</span>)
+
+<span class="cm"># One pandas DataFrame per group</span>
+df.<span class="fn">groupBy</span>(<span class="st">"shop"</span>).<span class="fn">applyInPandas</span>(
+    fn, schema=<span class="st">"shop string, total double"</span>)</pre>
+      </article>
+      <article class="card" id="c-udtf" data-key="your own functions::python udtfs">
+        <h4 class="card-label"><button type="button" class="card-open">Python UDTFs</button><span class="new-badge">3.5+</span></h4>
+        <pre><span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> lit, udtf
+
+<span class="cm"># One row in → many rows out</span>
+<span class="de">@udtf</span>(returnType=<span class="st">"word: string, length: int"</span>)
+<span class="kw">class</span> <span class="fn">SplitWords</span>:
+    <span class="kw">def</span> <span class="fn">eval</span>(self, text):
+        <span class="kw">for</span> w <span class="kw">in</span> (text <span class="kw">or</span> <span class="st">""</span>).<span class="fn">split</span>():
+            <span class="kw">yield</span> (w, <span class="bi">len</span>(w))
+
+<span class="cm"># LATERAL split_words(body) in SQL</span></pre>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="groupby">
+    <h3 class="section-title">GroupBy &amp; Windows</h3>
+    <div class="card-grid">
+      <article class="card" id="c-groupby" data-key="groupby &amp; windows::groupby &amp; pivot">
+        <h4 class="card-label"><button type="button" class="card-open">groupBy &amp; pivot</button></h4>
         <pre>df.<span class="fn">groupBy</span>(<span class="st">"dept"</span>).<span class="fn">agg</span>(
   F.<span class="fn">count</span>(<span class="st">"*"</span>).<span class="fn">alias</span>(<span class="st">"cnt"</span>),
   F.<span class="fn">avg</span>(<span class="st">"salary"</span>).<span class="fn">alias</span>(<span class="st">"avg_sal"</span>),
@@ -438,10 +516,9 @@ df.<span class="fn">withColumn</span>(<span class="st">"out"</span>, <span class
 )
 df.<span class="fn">groupBy</span>(<span class="st">"a"</span>, <span class="st">"b"</span>).<span class="fn">count</span>()
 df.<span class="fn">groupBy</span>(<span class="st">"a"</span>).<span class="fn">pivot</span>(<span class="st">"b"</span>).<span class="fn">sum</span>(<span class="st">"val"</span>)</pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">window functions</div>
+      </article>
+      <article class="card" id="c-window" data-key="groupby &amp; windows::window functions">
+        <h4 class="card-label"><button type="button" class="card-open">Window functions</button></h4>
         <pre>w = (Window
   .<span class="fn">partitionBy</span>(<span class="st">"dept"</span>)
   .<span class="fn">orderBy</span>(F.<span class="fn">desc</span>(<span class="st">"salary"</span>)))
@@ -449,25 +526,20 @@ df.<span class="fn">groupBy</span>(<span class="st">"a"</span>).<span class="fn"
 df.<span class="fn">withColumn</span>(<span class="st">"rank"</span>,  F.<span class="fn">rank</span>().<span class="fn">over</span>(w))
 df.<span class="fn">withColumn</span>(<span class="st">"dense"</span>, F.<span class="fn">dense_rank</span>().<span class="fn">over</span>(w))
 df.<span class="fn">withColumn</span>(<span class="st">"rn"</span>,    F.<span class="fn">row_number</span>().<span class="fn">over</span>(w))
-df.<span class="fn">withColumn</span>(<span class="st">"lag1"</span>,  F.<span class="fn">lag</span>(<span class="st">"col"</span>,1).<span class="fn">over</span>(w))
-df.<span class="fn">withColumn</span>(<span class="st">"lead1"</span>,F.<span class="fn">lead</span>(<span class="st">"col"</span>,1).<span class="fn">over</span>(w))
+df.<span class="fn">withColumn</span>(<span class="st">"lag1"</span>,  F.<span class="fn">lag</span>(<span class="st">"col"</span>,<span class="bi">1</span>).<span class="fn">over</span>(w))
+df.<span class="fn">withColumn</span>(<span class="st">"lead1"</span>,F.<span class="fn">lead</span>(<span class="st">"col"</span>,<span class="bi">1</span>).<span class="fn">over</span>(w))
 <span class="cm"># rolling sum over last 3 rows</span>
-w2 = w.<span class="fn">rowsBetween</span>(-2, 0)
+w2 = w.<span class="fn">rowsBetween</span>(-<span class="bi">2</span>, <span class="bi">0</span>)
 df.<span class="fn">withColumn</span>(<span class="st">"roll"</span>, F.<span class="fn">sum</span>(<span class="st">"val"</span>).<span class="fn">over</span>(w2))</pre>
-      </div>
-
+      </article>
     </div>
-  </div>
+  </section>
 
-  <!-- JOINS -->
-  <div class="section" id="joins">
-    <div class="section-header">
-      <span class="section-title">Joins, sort &amp; dedup</span>
-    </div>
+  <section class="section" id="joins">
+    <h3 class="section-title">Joins, Sort &amp; Dedup</h3>
     <div class="card-grid">
-
-      <div class="card">
-        <div class="card-label">joins</div>
+      <article class="card" id="c-joins" data-key="joins, sort &amp; dedup::joins">
+        <h4 class="card-label"><button type="button" class="card-open">Joins</button></h4>
         <pre><span class="cm"># types: inner,left,right,full,</span>
 <span class="cm">#        left_semi,left_anti,cross</span>
 df1.<span class="fn">join</span>(df2, on=<span class="st">"id"</span>, how=<span class="st">"inner"</span>)
@@ -476,41 +548,34 @@ df1.<span class="fn">join</span>(df2,
   df1.id == df2.user_id, how=<span class="st">"left"</span>)
 <span class="cm"># broadcast join (small table)</span>
 df1.<span class="fn">join</span>(F.<span class="fn">broadcast</span>(small_df), <span class="st">"id"</span>)</pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">sort, dedup &amp; null</div>
+      </article>
+      <article class="card" id="c-sort" data-key="joins, sort &amp; dedup::sort, dedup &amp; nulls">
+        <h4 class="card-label"><button type="button" class="card-open">Sort, dedup &amp; nulls</button></h4>
         <pre>df.<span class="fn">sort</span>(<span class="st">"age"</span>)
 df.<span class="fn">orderBy</span>(F.<span class="fn">desc</span>(<span class="st">"salary"</span>), F.<span class="fn">asc</span>(<span class="st">"name"</span>))
 df.<span class="fn">distinct</span>()
 df.<span class="fn">dropDuplicates</span>([<span class="st">"col1"</span>, <span class="st">"col2"</span>])
 df.<span class="fn">dropna</span>()
 df.<span class="fn">dropna</span>(subset=[<span class="st">"a"</span>, <span class="st">"b"</span>])
-df.<span class="fn">fillna</span>(0)
-df.<span class="fn">fillna</span>({<span class="st">"a"</span>: 0, <span class="st">"b"</span>: <span class="st">"NA"</span>})</pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">set ops &amp; union</div>
+df.<span class="fn">fillna</span>(<span class="bi">0</span>)
+df.<span class="fn">fillna</span>({<span class="st">"a"</span>: <span class="bi">0</span>, <span class="st">"b"</span>: <span class="st">"NA"</span>})</pre>
+      </article>
+      <article class="card" id="c-union" data-key="joins, sort &amp; dedup::union &amp; set operations">
+        <h4 class="card-label"><button type="button" class="card-open">Union &amp; set operations</button></h4>
         <pre>df1.<span class="fn">union</span>(df2)           <span class="cm"># by position</span>
 df1.<span class="fn">unionByName</span>(df2)     <span class="cm"># by col name</span>
 df1.<span class="fn">intersect</span>(df2)
 df1.<span class="fn">subtract</span>(df2)
-df.<span class="fn">limit</span>(100)</pre>
-      </div>
-
+df.<span class="fn">limit</span>(<span class="bi">100</span>)</pre>
+      </article>
     </div>
-  </div>
+  </section>
 
-  <!-- SQL -->
-  <div class="section" id="sql">
-    <div class="section-header">
-      <span class="section-title">SQL interface</span>
-    </div>
+  <section class="section" id="sql">
+    <h3 class="section-title">SQL</h3>
     <div class="card-grid">
-
-      <div class="card">
-        <div class="card-label">register &amp; query</div>
+      <article class="card" id="c-sql" data-key="sql::views &amp; queries">
+        <h4 class="card-label"><button type="button" class="card-open">Views &amp; queries</button></h4>
         <pre>df.<span class="fn">createOrReplaceTempView</span>(<span class="st">"users"</span>)
 df.<span class="fn">createOrReplaceGlobalTempView</span>(<span class="st">"users"</span>)
 
@@ -521,41 +586,71 @@ result = spark.<span class="fn">sql</span>(<span class="st">"""
   GROUP BY dept
   ORDER BY avg_sal DESC
 """</span>)</pre>
-      </div>
+      </article>
+      <article class="card" id="c-modernsql" data-key="sql::modern sql">
+        <h4 class="card-label"><button type="button" class="card-open">Modern SQL</button><span class="new-badge">4.0+</span></h4>
+        <pre><span class="cm">-- Pipe syntax: reads top to bottom (4.0+)</span>
+<span class="kw">FROM</span> emp
+|&gt; <span class="kw">WHERE</span> pay &gt; <span class="bi">60</span>
+|&gt; <span class="kw">AGGREGATE</span> avg(pay) <span class="kw">AS</span> avg_pay
+   <span class="kw">GROUP</span> <span class="kw">BY</span> dept
+|&gt; <span class="kw">ORDER</span> <span class="kw">BY</span> avg_pay <span class="kw">DESC</span>;
 
-      <div class="card">
-        <div class="card-label">catalog</div>
+<span class="cm">-- Group by every non-aggregate column</span>
+<span class="kw">SELECT</span> dept, sum(pay) <span class="kw">FROM</span> emp <span class="kw">GROUP</span> <span class="kw">BY</span> <span class="kw">ALL</span>;
+
+<span class="cm">-- Top earner per dept, no subquery (4.2+)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> emp
+<span class="kw">QUALIFY</span> row_number() <span class="kw">OVER</span> (
+  <span class="kw">PARTITION</span> <span class="kw">BY</span> dept <span class="kw">ORDER</span> <span class="kw">BY</span> pay <span class="kw">DESC</span>) = <span class="bi">1</span>;</pre>
+      </article>
+      <article class="card" id="c-scripting" data-key="sql::sql scripts &amp; variables">
+        <h4 class="card-label"><button type="button" class="card-open">SQL scripts &amp; variables</button><span class="new-badge">4.1+</span></h4>
+        <pre><span class="cm">-- Session variable</span>
+<span class="kw">DECLARE</span> <span class="kw">OR</span> <span class="kw">REPLACE</span> <span class="kw">VARIABLE</span> min_pay INT
+  <span class="kw">DEFAULT</span> <span class="bi">80</span>;
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> emp <span class="kw">WHERE</span> pay &gt;= min_pay;
+<span class="kw">SET</span> <span class="kw">VAR</span> min_pay = <span class="bi">60</span>;
+
+<span class="cm">-- SQL function: no Python, fully optimised</span>
+<span class="kw">CREATE</span> <span class="kw">OR</span> <span class="kw">REPLACE</span> <span class="kw">TEMPORARY</span> <span class="kw">FUNCTION</span>
+  yearly(p INT) <span class="kw">RETURNS</span> INT <span class="kw">RETURN</span> p * <span class="bi">12</span>;
+
+<span class="cm">-- Script with logic (4.1+)</span>
+<span class="kw">BEGIN</span>
+  <span class="kw">DECLARE</span> n INT <span class="kw">DEFAULT</span> <span class="bi">0</span>;
+  <span class="kw">SET</span> n = (<span class="kw">SELECT</span> count(*) <span class="kw">FROM</span> emp);
+  <span class="kw">IF</span> n &gt; <span class="bi">0</span> <span class="kw">THEN</span> <span class="kw">SELECT</span> n <span class="kw">AS</span> row_count;
+  <span class="kw">END</span> <span class="kw">IF</span>;
+<span class="kw">END</span></pre>
+      </article>
+      <article class="card" id="c-catalog" data-key="sql::catalog">
+        <h4 class="card-label"><button type="button" class="card-open">Catalog</button></h4>
         <pre>spark.catalog.<span class="fn">listTables</span>()
 spark.catalog.<span class="fn">listDatabases</span>()
 spark.catalog.<span class="fn">listColumns</span>(<span class="st">"table"</span>)
 spark.catalog.<span class="fn">tableExists</span>(<span class="st">"db.tbl"</span>)
 spark.catalog.<span class="fn">dropTempView</span>(<span class="st">"users"</span>)</pre>
-      </div>
-
+      </article>
     </div>
-  </div>
+  </section>
 
-  <!-- WRITE -->
-  <div class="section" id="write">
-    <div class="section-header">
-      <span class="section-title">Writing data</span>
-    </div>
+  <section class="section" id="write">
+    <h3 class="section-title">Writing Data</h3>
     <div class="card-grid">
-
-      <div class="card">
-        <div class="card-label">save modes &amp; formats</div>
+      <article class="card" id="c-write" data-key="writing data::save modes &amp; formats">
+        <h4 class="card-label"><button type="button" class="card-open">Save modes &amp; formats</button></h4>
         <pre><span class="cm"># modes: overwrite,append,ignore,error</span>
 df.write.<span class="fn">mode</span>(<span class="st">"overwrite"</span>).<span class="fn">parquet</span>(<span class="st">"out/"</span>)
 df.write.<span class="fn">mode</span>(<span class="st">"append"</span>).<span class="fn">csv</span>(<span class="st">"out/"</span>)
 df.write.<span class="fn">json</span>(<span class="st">"out/data.json"</span>)
 df.write.<span class="fn">orc</span>(<span class="st">"out/"</span>)
-df.write.<span class="fn">partitionBy</span>(<span class="st">"year"</span>, <span class="st">"month"</span>)
-   .<span class="fn">parquet</span>(<span class="st">"out/"</span>)
+(df.write.<span class="fn">partitionBy</span>(<span class="st">"year"</span>, <span class="st">"month"</span>)
+   .<span class="fn">parquet</span>(<span class="st">"out/"</span>))
 df.<span class="fn">toPandas</span>()   <span class="cm"># collect to Pandas df</span></pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">save as table / jdbc</div>
+      </article>
+      <article class="card" id="c-saveastable" data-key="writing data::tables &amp; jdbc">
+        <h4 class="card-label"><button type="button" class="card-open">Tables &amp; JDBC</button></h4>
         <pre>df.write.<span class="fn">saveAsTable</span>(<span class="st">"db.my_table"</span>)
 df.write.<span class="fn">insertInto</span>(<span class="st">"my_table"</span>)
 
@@ -564,161 +659,122 @@ df.write.<span class="fn">format</span>(<span class="st">"jdbc"</span>).<span cl
   dbtable=<span class="st">"schema.table"</span>,
   user=<span class="st">"user"</span>, password=<span class="st">"pass"</span>
 ).<span class="fn">mode</span>(<span class="st">"overwrite"</span>).<span class="fn">save</span>()</pre>
-      </div>
-
+      </article>
     </div>
-  </div>
+  </section>
 
-  <!-- PERFORMANCE -->
-  <div class="section" id="perf">
-    <div class="section-header">
-      <span class="section-title">Performance tips</span>
-    </div>
+  <section class="section" id="streaming">
+    <h3 class="section-title">Structured Streaming</h3>
     <div class="card-grid">
+      <article class="card" id="c-stream" data-key="structured streaming::read &amp; write a stream">
+        <h4 class="card-label"><button type="button" class="card-open">Read &amp; write a stream</button></h4>
+        <pre>stream = (spark.readStream
+  .<span class="fn">schema</span>(<span class="st">"id INT, dept STRING, pay INT"</span>)
+  .<span class="fn">json</span>(<span class="st">"landing/"</span>))        <span class="cm"># picks up new files</span>
 
-      <div class="card">
-        <div class="card-label">caching &amp; partitions</div>
-        <pre>df.<span class="fn">cache</span>()              <span class="cm"># memory cache</span>
-df.<span class="fn">persist</span>()            <span class="cm"># MEMORY_AND_DISK</span>
+query = (stream.writeStream
+  .<span class="fn">format</span>(<span class="st">"delta"</span>)
+  .<span class="fn">option</span>(<span class="st">"checkpointLocation"</span>, <span class="st">"chk/emp"</span>)
+  .<span class="fn">trigger</span>(availableNow=<span class="kw">True</span>)
+  .<span class="fn">toTable</span>(<span class="st">"emp_bronze"</span>))
+query.<span class="fn">awaitTermination</span>()
+
+<span class="cm"># Keep running instead:</span>
+<span class="cm">#  .trigger(processingTime="1 minute")</span></pre>
+      </article>
+      <article class="card" id="c-watermark" data-key="structured streaming::windows &amp; late data">
+        <h4 class="card-label"><button type="button" class="card-open">Windows &amp; late data</button></h4>
+        <pre>(events
+  .<span class="fn">withWatermark</span>(<span class="st">"ts"</span>, <span class="st">"10 minutes"</span>)
+  .<span class="fn">groupBy</span>(
+    F.<span class="fn">window</span>(<span class="st">"ts"</span>, <span class="st">"5 minutes"</span>), <span class="st">"page"</span>)
+  .<span class="fn">count</span>()
+  .writeStream
+  .<span class="fn">outputMode</span>(<span class="st">"append"</span>)
+  .<span class="fn">option</span>(<span class="st">"checkpointLocation"</span>, <span class="st">"chk/clicks"</span>)
+  .<span class="fn">toTable</span>(<span class="st">"clicks_5min"</span>))
+
+<span class="cm"># Deduplicate a stream</span>
+events.<span class="fn">withWatermark</span>(<span class="st">"ts"</span>, <span class="st">"1 hour"</span>) \
+  .<span class="fn">dropDuplicatesWithinWatermark</span>([<span class="st">"event_id"</span>])
+
+<span class="cm"># Lowest latency (4.2+)</span>
+<span class="cm"># .trigger(realTime="5 minutes")</span></pre>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="perf">
+    <h3 class="section-title">Performance</h3>
+    <div class="card-grid">
+      <article class="card" id="c-cache" data-key="performance::caching &amp; partitions">
+        <h4 class="card-label"><button type="button" class="card-open">Caching &amp; partitions</button></h4>
+        <pre>df.<span class="fn">cache</span>()              <span class="cm"># memory, then disk</span>
+df.<span class="fn">persist</span>()            <span class="cm"># same, or pick a level</span>
 df.<span class="fn">unpersist</span>()
-df.<span class="fn">repartition</span>(8)       <span class="cm"># shuffle repartition</span>
-df.<span class="fn">repartition</span>(8, <span class="st">"key"</span>)<span class="cm"># by column</span>
-df.<span class="fn">coalesce</span>(4)           <span class="cm"># reduce (no shuffle)</span></pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">explain &amp; debug</div>
+df.<span class="fn">repartition</span>(<span class="bi">8</span>)         <span class="cm"># full shuffle</span>
+df.<span class="fn">repartition</span>(<span class="bi">8</span>, <span class="st">"key"</span>)  <span class="cm"># by column</span>
+df.<span class="fn">coalesce</span>(<span class="bi">4</span>)            <span class="cm"># fewer, no shuffle</span></pre>
+      </article>
+      <article class="card" id="c-explain" data-key="performance::explain &amp; debug">
+        <h4 class="card-label"><button type="button" class="card-open">Explain &amp; debug</button></h4>
         <pre>df.<span class="fn">explain</span>()            <span class="cm"># physical plan</span>
 df.<span class="fn">explain</span>(<span class="kw">True</span>)        <span class="cm"># all plans</span>
 df.<span class="fn">explain</span>(<span class="st">"formatted"</span>) <span class="cm"># readable plan</span>
 
 spark.sparkContext.<span class="fn">setLogLevel</span>(<span class="st">"WARN"</span>)
 <span class="cm"># Spark UI → http://localhost:4040</span></pre>
-      </div>
-
+      </article>
     </div>
-  </div>
+  </section>
 
-  <!-- ─── DIVIDER ─── -->
-  <div class="part-divider">
-    <div class="part-divider-line"></div>
-    <span class="part-divider-label">Databricks additions</span>
-    <div class="part-divider-line"></div>
-  </div>
-
-  <!-- VARIANT & SEMI-STRUCTURED -->
-  <div class="section" id="variant">
-    <div class="section-header">
-      <span class="section-title">VARIANT &amp; semi-structured</span>
-      <span class="new-badge">Spark 4.0+</span>
-    </div>
+  <section class="section" id="variant">
+    <h3 class="section-title">Semi-structured &amp; Plots</h3>
     <div class="card-grid">
-      <div class="card">
-        <div class="card-label">VARIANT type</div>
+      <article class="card" id="c-variant" data-key="semi-structured &amp; plots::variant">
+        <h4 class="card-label"><button type="button" class="card-open">VARIANT</button><span class="new-badge">4.0+</span></h4>
         <pre><span class="kw">from</span> pyspark.sql <span class="kw">import</span> functions <span class="kw">as</span> F
 
 <span class="cm"># JSON string → VARIANT (no fixed schema)</span>
-df = df.withColumn(<span class="st">"v"</span>, F.parse_json(<span class="st">"json_str"</span>))
+df = df.<span class="fn">withColumn</span>(<span class="st">"v"</span>, F.<span class="fn">parse_json</span>(<span class="st">"json_str"</span>))
 
 <span class="cm"># Extract typed nested fields</span>
-df.select(
-  F.variant_get(<span class="st">"v"</span>, <span class="st">"$.user.id"</span>, <span class="st">"int"</span>),
-  F.variant_get(<span class="st">"v"</span>, <span class="st">"$.event"</span>, <span class="st">"string"</span>),
+df.<span class="fn">select</span>(
+  F.<span class="fn">variant_get</span>(<span class="st">"v"</span>, <span class="st">"$.user.id"</span>, <span class="st">"int"</span>),
+  F.<span class="fn">variant_get</span>(<span class="st">"v"</span>, <span class="st">"$.event"</span>, <span class="st">"string"</span>),
 )
 
-<span class="cm"># SQL colon path: v:user.id::int</span></pre>
-      </div>
-    </div>
-  </div>
+<span class="cm"># In SQL (4.1+): v:user.id::int</span>
 
-  <!-- NATIVE PLOTTING -->
-  <div class="section" id="plotting">
-    <div class="section-header">
-      <span class="section-title">Native plotting</span>
-      <span class="new-badge">Spark 4.0+</span>
-    </div>
-    <div class="card-grid">
-      <div class="card">
-        <div class="card-label">.plot() API</div>
+<span class="cm"># Change a value (4.3+)</span>
+<span class="cm"># variant_set(v, '$.seen', true)</span></pre>
+      </article>
+      <article class="card" id="c-plot" data-key="semi-structured &amp; plots::.plot api">
+        <h4 class="card-label"><button type="button" class="card-open">.plot API</button><span class="new-badge">4.0+</span></h4>
         <pre><span class="cm"># Plotly-based, no .toPandas() needed</span>
-monthly.plot.line(x=<span class="st">"month"</span>, y=<span class="st">"revenue"</span>)
+monthly.plot.<span class="fn">line</span>(x=<span class="st">"month"</span>, y=<span class="st">"revenue"</span>)
 
-df.groupBy(<span class="st">"category"</span>).count() \
-  .plot.bar(x=<span class="st">"category"</span>, y=<span class="st">"count"</span>)
+df.<span class="fn">groupBy</span>(<span class="st">"category"</span>).<span class="fn">count</span>() \
+  .plot.<span class="fn">bar</span>(x=<span class="st">"category"</span>, y=<span class="st">"count"</span>)
 
-df.plot.hist(column=<span class="st">"amount"</span>, bins=<span class="kw">50</span>)
-df.plot.scatter(x=<span class="st">"days"</span>, y=<span class="st">"ltv"</span>)</pre>
-      </div>
+df.plot.<span class="fn">hist</span>(column=<span class="st">"amount"</span>, bins=<span class="bi">50</span>)
+df.plot.<span class="fn">scatter</span>(x=<span class="st">"days"</span>, y=<span class="st">"ltv"</span>)</pre>
+      </article>
     </div>
-  </div>
-
-  <!-- SPARK CONNECT -->
-  <div class="section" id="connect">
-    <div class="section-header">
-      <span class="section-title">Spark Connect</span>
-      <span class="new-badge">Spark 4.0+</span>
-    </div>
-    <div class="card-grid">
-      <div class="card">
-        <div class="card-label">client-server</div>
-        <pre><span class="cm"># Thin client (~1.5MB, no JVM):</span>
-<span class="cm"># pip install pyspark-client</span>
-
-<span class="kw">from</span> pyspark.sql <span class="kw">import</span> SparkSession
-
-spark = (SparkSession.builder
-  .remote(<span class="st">"sc://spark-host:15002"</span>)
-  .getOrCreate())
-
-<span class="cm"># DataFrame API identical afterwards</span>
-spark.read.table(<span class="st">"sales"</span>).show()</pre>
-      </div>
-    </div>
-  </div>
-
-  <!-- PYTHON UDTFs -->
-  <div class="section" id="udtf">
-    <div class="section-header">
-      <span class="section-title">Python UDTFs</span>
-      <span class="new-badge">Spark 4.0+</span>
-    </div>
-    <div class="card-grid">
-      <div class="card">
-        <div class="card-label">table functions</div>
-        <pre><span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> udtf
-
-<span class="cm"># One row in → many rows out</span>
-<span class="kw">@udtf</span>(returnType=<span class="st">"word: string, length: int"</span>)
-<span class="kw">class</span> SplitWords:
-    <span class="kw">def</span> eval(self, text):
-        <span class="kw">for</span> w <span class="kw">in</span> (text <span class="kw">or</span> <span class="st">""</span>).split():
-            <span class="kw">yield</span> (w, len(w))
-
-<span class="cm"># LATERAL split_words(body) in SQL</span></pre>
-      </div>
-    </div>
-  </div>
+  </section>
 
 </div>
-<div data-part="databricks">
-<!-- ─── PART 2: DATABRICKS ─── -->
-  <h2 class="part-heading"><span>Databricks</span> Specifics</h2>
-  <p class="part-sub">Delta Lake · dbutils · Unity Catalog · Notebook magic</p>
 
-  <div class="tip-box">
-    <strong>Tip:</strong> In Databricks, <code>spark</code> and <code>dbutils</code> are pre-initialised — no imports or SparkSession setup needed. Delta Lake is the default table format.
-  </div>
+<div class="page-panel" id="page-databricks">
+  <h2 class="part-heading"><span>02</span> Databricks</h2>
+  <p class="part-sub">Delta Lake, Unity Catalog, notebooks and pipelines on the Databricks platform</p>
+  <p class="tip-box"><strong>Tip:</strong> In a Databricks notebook, <code>spark</code> and <code>dbutils</code> already exist, and tables use Delta Lake unless you ask for another format.</p>
 
-  <!-- MAGIC COMMANDS -->
-  <div class="section" id="magic">
-    <div class="section-header">
-      <span class="section-title">Notebook magic commands</span>
-      <span class="db-badge">Databricks only</span>
-    </div>
+  <section class="section" id="magic">
+    <h3 class="section-title">Notebook Magic</h3>
     <div class="card-grid">
-
-      <div class="card">
-        <div class="card-label">cell-level language switching</div>
+      <article class="card" id="c-magic" data-key="notebook magic::cell magics">
+        <h4 class="card-label"><button type="button" class="card-open">Cell magics</button></h4>
         <pre><span class="cm"># switch language for a single cell</span>
 %python   <span class="cm"># Python (default)</span>
 %sql      <span class="cm"># run SQL directly</span>
@@ -728,125 +784,112 @@ spark.read.table(<span class="st">"sales"</span>).show()</pre>
 %md       <span class="cm"># Markdown (docs/headings)</span>
 %fs       <span class="cm"># shorthand for dbutils.fs</span>
 %run ./other_notebook  <span class="cm"># run another nb</span></pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">install &amp; config</div>
-        <pre>%pip install pandas==2.0.3
+      </article>
+      <article class="card" id="c-pip" data-key="notebook magic::install packages">
+        <h4 class="card-label"><button type="button" class="card-open">Install packages</button></h4>
+        <pre>%pip install polars==<span class="bi">2.2.0</span>
 %pip install -r requirements.txt
-<span class="cm"># restart Python after pip installs</span>
+
+<span class="cm"># restart Python if a loaded package changed</span>
 dbutils.library.<span class="fn">restartPython</span>()
 
-%config InlineBackend.figure_format = 'retina'
-%matplotlib inline</pre>
-      </div>
+<span class="cm"># uv instead of pip (DBR 19+, serverless)</span>
+%uv pip install polars
 
+%config InlineBackend.figure_format = <span class="st">'retina'</span></pre>
+      </article>
     </div>
-  </div>
+  </section>
 
-  <!-- DISPLAY -->
-  <div class="section" id="display">
-    <div class="section-header">
-      <span class="section-title">Display &amp; output</span>
-      <span class="db-badge">Databricks only</span>
-    </div>
+  <section class="section" id="display">
+    <h3 class="section-title">Display &amp; Widgets</h3>
     <div class="card-grid">
-
-      <div class="card">
-        <div class="card-label">display functions</div>
+      <article class="card" id="c-display" data-key="display &amp; widgets::display()">
+        <h4 class="card-label"><button type="button" class="card-open">display()</button></h4>
         <pre><span class="cm"># rich interactive table — use over .show()</span>
 <span class="fn">display</span>(df)
-<span class="fn">display</span>(df.<span class="fn">limit</span>(100))
+<span class="fn">display</span>(df.<span class="fn">limit</span>(<span class="bi">100</span>))
 <span class="cm"># render a chart directly</span>
 <span class="fn">display</span>(df.<span class="fn">groupBy</span>(<span class="st">"dept"</span>).<span class="fn">count</span>())
 <span class="cm"># display HTML, matplotlib, plotly</span>
 <span class="fn">displayHTML</span>(<span class="st">"&lt;h1&gt;Hello&lt;/h1&gt;"</span>)</pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">widgets (notebook params)</div>
+      </article>
+      <article class="card" id="c-widgets" data-key="display &amp; widgets::widgets">
+        <h4 class="card-label"><button type="button" class="card-open">Widgets</button></h4>
         <pre>dbutils.widgets.<span class="fn">text</span>(<span class="st">"env"</span>, <span class="st">"dev"</span>, <span class="st">"Env"</span>)
 dbutils.widgets.<span class="fn">dropdown</span>(<span class="st">"mode"</span>, <span class="st">"full"</span>,
   [<span class="st">"full"</span>, <span class="st">"incremental"</span>])
 dbutils.widgets.<span class="fn">multiselect</span>(<span class="st">"cols"</span>,
   <span class="st">"a"</span>, [<span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>])
 env = dbutils.widgets.<span class="fn">get</span>(<span class="st">"env"</span>)
-dbutils.widgets.<span class="fn">removeAll</span>()</pre>
-      </div>
+dbutils.widgets.<span class="fn">removeAll</span>()
 
+<span class="cm"># in a SQL cell (DBR 15.2+):</span>
+<span class="cm"># SELECT * FROM sales WHERE env = :env</span></pre>
+      </article>
     </div>
-  </div>
+  </section>
 
-  <!-- DBUTILS -->
-  <div class="section" id="dbutils">
-    <div class="section-header">
-      <span class="section-title">dbutils</span>
-      <span class="db-badge">Databricks only</span>
-    </div>
+  <section class="section" id="dbutils">
+    <h3 class="section-title">dbutils</h3>
     <div class="card-grid">
-
-      <div class="card">
-        <div class="card-label">file system (dbutils.fs)</div>
-        <pre>dbutils.fs.<span class="fn">ls</span>(<span class="st">"dbfs:/path"</span>)
-dbutils.fs.<span class="fn">ls</span>(<span class="st">"/Volumes/catalog/schema/vol"</span>)
-dbutils.fs.<span class="fn">mkdirs</span>(<span class="st">"dbfs:/path/newdir"</span>)
-dbutils.fs.<span class="fn">cp</span>(<span class="st">"dbfs:/src"</span>, <span class="st">"dbfs:/dst"</span>,
+      <article class="card" id="c-dbfs" data-key="dbutils::files (dbutils.fs)">
+        <h4 class="card-label"><button type="button" class="card-open">Files (dbutils.fs)</button></h4>
+        <pre>base = <span class="st">"/Volumes/prod/raw/uploads"</span>
+dbutils.fs.<span class="fn">ls</span>(base)
+dbutils.fs.<span class="fn">mkdirs</span>(<span class="st">f"{base}/2026"</span>)
+dbutils.fs.<span class="fn">cp</span>(<span class="st">f"{base}/a.csv"</span>, <span class="st">f"{base}/2026/"</span>)
+dbutils.fs.<span class="fn">cp</span>(<span class="st">f"{base}/in"</span>, <span class="st">f"{base}/out"</span>,
               recurse=<span class="kw">True</span>)
-dbutils.fs.<span class="fn">mv</span>(<span class="st">"dbfs:/old"</span>, <span class="st">"dbfs:/new"</span>)
-dbutils.fs.<span class="fn">rm</span>(<span class="st">"dbfs:/path"</span>, recurse=<span class="kw">True</span>)
-dbutils.fs.<span class="fn">head</span>(<span class="st">"dbfs:/file.txt"</span>, 1024)
-dbutils.fs.<span class="fn">put</span>(<span class="st">"dbfs:/file.txt"</span>, <span class="st">"content"</span>)</pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">secrets</div>
+dbutils.fs.<span class="fn">mv</span>(<span class="st">f"{base}/old"</span>, <span class="st">f"{base}/new"</span>)
+dbutils.fs.<span class="fn">rm</span>(<span class="st">f"{base}/tmp"</span>, recurse=<span class="kw">True</span>)
+dbutils.fs.<span class="fn">head</span>(<span class="st">f"{base}/a.csv"</span>, <span class="bi">1024</span>)
+dbutils.fs.<span class="fn">put</span>(<span class="st">f"{base}/note.txt"</span>, <span class="st">"hello"</span>)</pre>
+      </article>
+      <article class="card" id="c-secrets" data-key="dbutils::secrets">
+        <h4 class="card-label"><button type="button" class="card-open">Secrets</button></h4>
         <pre><span class="cm"># retrieve a secret (never printed)</span>
 pw = dbutils.secrets.<span class="fn">get</span>(
   scope=<span class="st">"my-scope"</span>, key=<span class="st">"db-password"</span>)
+<span class="cm"># Unity Catalog secret (DBR 17.3+)</span>
+pw = dbutils.secrets.<span class="fn">get</span>(
+  catalog=<span class="st">"main"</span>, schema=<span class="st">"app"</span>, key=<span class="st">"db_pw"</span>)
 dbutils.secrets.<span class="fn">list</span>(<span class="st">"my-scope"</span>)
 dbutils.secrets.<span class="fn">listScopes</span>()
 <span class="cm"># use in spark config</span>
 spark.conf.<span class="fn">set</span>(<span class="st">"fs.azure.account.key...."</span>,
   dbutils.secrets.<span class="fn">get</span>(<span class="st">"scope"</span>, <span class="st">"key"</span>))</pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">notebook control</div>
+      </article>
+      <article class="card" id="c-notebook" data-key="dbutils::run &amp; exit notebooks">
+        <h4 class="card-label"><button type="button" class="card-open">Run &amp; exit notebooks</button></h4>
         <pre><span class="cm"># run another notebook, pass args</span>
 result = dbutils.notebook.<span class="fn">run</span>(
   <span class="st">"./child_notebook"</span>,
-  timeout_seconds=3600,
+  timeout_seconds=<span class="bi">3600</span>,
   arguments={<span class="st">"env"</span>: <span class="st">"prod"</span>})
 <span class="cm"># exit current notebook with a value</span>
 dbutils.notebook.<span class="fn">exit</span>(<span class="st">"done"</span>)
 ctx = dbutils.notebook.entry_point\
   .<span class="fn">getDbutils</span>().<span class="fn">notebook</span>().<span class="fn">getContext</span>()
 path = ctx.<span class="fn">notebookPath</span>().<span class="fn">get</span>()</pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">help &amp; discovery</div>
+      </article>
+      <article class="card" id="c-help" data-key="dbutils::help">
+        <h4 class="card-label"><button type="button" class="card-open">Help</button></h4>
         <pre>dbutils.<span class="fn">help</span>()           <span class="cm"># list all modules</span>
 dbutils.fs.<span class="fn">help</span>()        <span class="cm"># fs commands</span>
 dbutils.secrets.<span class="fn">help</span>()  <span class="cm"># secrets commands</span>
 dbutils.widgets.<span class="fn">help</span>()  <span class="cm"># widget commands</span>
 <span class="cm"># restart Python kernel</span>
 dbutils.library.<span class="fn">restartPython</span>()</pre>
-      </div>
-
+      </article>
     </div>
-  </div>
+  </section>
 
-  <!-- DELTA LAKE -->
-  <div class="section" id="delta">
-    <div class="section-header">
-      <span class="section-title">Delta Lake</span>
-      <span class="db-badge">Databricks native</span>
-    </div>
+  <section class="section" id="delta">
+    <h3 class="section-title">Delta Lake</h3>
     <div class="card-grid">
-
-      <div class="card">
-        <div class="card-label">read &amp; write delta</div>
+      <article class="card" id="c-delta" data-key="delta lake::read &amp; write">
+        <h4 class="card-label"><button type="button" class="card-open">Read &amp; write</button></h4>
         <pre><span class="kw">from</span> delta.tables <span class="kw">import</span> DeltaTable
 <span class="cm"># read</span>
 df = spark.read.<span class="fn">table</span>(<span class="st">"catalog.schema.table"</span>)
@@ -857,10 +900,9 @@ df.<span class="fn">writeTo</span>(<span class="st">"catalog.schema.table"</span
 df.write.<span class="fn">format</span>(<span class="st">"delta"</span>)\
   .<span class="fn">partitionBy</span>(<span class="st">"year"</span>, <span class="st">"month"</span>)\
   .<span class="fn">mode</span>(<span class="st">"overwrite"</span>).<span class="fn">save</span>(<span class="st">"/path"</span>)</pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">update, delete, upsert (merge)</div>
+      </article>
+      <article class="card" id="c-merge" data-key="delta lake::update, delete &amp; merge">
+        <h4 class="card-label"><button type="button" class="card-open">Update, delete &amp; merge</button></h4>
         <pre>dt = DeltaTable.<span class="fn">forName</span>(spark, <span class="st">"db.my_table"</span>)
 dt = DeltaTable.<span class="fn">forPath</span>(spark, <span class="st">"/path/delta"</span>)
 <span class="cm"># update rows</span>
@@ -874,13 +916,12 @@ dt.<span class="fn">alias</span>(<span class="st">"t"</span>).<span class="fn">m
   .<span class="fn">whenMatchedUpdateAll</span>()\
   .<span class="fn">whenNotMatchedInsertAll</span>()\
   .<span class="fn">execute</span>()</pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">time travel</div>
+      </article>
+      <article class="card" id="c-timetravel" data-key="delta lake::time travel">
+        <h4 class="card-label"><button type="button" class="card-open">Time travel</button></h4>
         <pre><span class="cm"># read a previous version</span>
 df = spark.read.<span class="fn">format</span>(<span class="st">"delta"</span>)\
-  .<span class="fn">option</span>(<span class="st">"versionAsOf"</span>, 3)\
+  .<span class="fn">option</span>(<span class="st">"versionAsOf"</span>, <span class="bi">3</span>)\
   .<span class="fn">load</span>(<span class="st">"/path/delta"</span>)
 df = spark.read.<span class="fn">format</span>(<span class="st">"delta"</span>)\
   .<span class="fn">option</span>(<span class="st">"timestampAsOf"</span>, <span class="st">"2024-01-01"</span>)\
@@ -888,10 +929,23 @@ df = spark.read.<span class="fn">format</span>(<span class="st">"delta"</span>)\
 <span class="cm"># view history</span>
 dt.<span class="fn">history</span>().<span class="fn">show</span>()
 spark.<span class="fn">sql</span>(<span class="st">"RESTORE TABLE t VERSION AS OF 5"</span>)</pre>
-      </div>
+      </article>
+      <article class="card" id="c-cdf" data-key="delta lake::change data feed">
+        <h4 class="card-label"><button type="button" class="card-open">Change data feed</button></h4>
+        <pre><span class="cm">-- Turn it on: changes are kept from now on</span>
+<span class="kw">ALTER</span> <span class="kw">TABLE</span> sales <span class="kw">SET</span> <span class="kw">TBLPROPERTIES</span>
+  (delta.enableChangeDataFeed = true);
 
-      <div class="card">
-        <div class="card-label">maintenance &amp; optimization</div>
+<span class="cm">-- What changed since version 5?</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> table_changes(<span class="st">'sales'</span>, <span class="bi">5</span>);
+
+<span class="cm">-- Extra columns in the result:</span>
+<span class="cm">--  _change_type: insert, delete,</span>
+<span class="cm">--    update_preimage, update_postimage</span>
+<span class="cm">--  _commit_version, _commit_timestamp</span></pre>
+      </article>
+      <article class="card" id="c-optimize" data-key="delta lake::optimize &amp; vacuum">
+        <h4 class="card-label"><button type="button" class="card-open">OPTIMIZE &amp; VACUUM</button></h4>
         <pre><span class="cm"># compact small files</span>
 spark.<span class="fn">sql</span>(<span class="st">"OPTIMIZE catalog.schema.table"</span>)
 <span class="cm"># Z-order (co-locate similar data)</span>
@@ -899,56 +953,62 @@ spark.<span class="fn">sql</span>(<span class="st">"""OPTIMIZE my_table
   ZORDER BY (customer_id, date)"""</span>)
 <span class="cm"># remove old file versions</span>
 spark.<span class="fn">sql</span>(<span class="st">"VACUUM my_table RETAIN 168 HOURS"</span>)
-dt.<span class="fn">vacuum</span>(168)
+spark.<span class="fn">sql</span>(<span class="st">"VACUUM my_table LITE"</span>)  <span class="cm"># faster</span>
+dt.<span class="fn">vacuum</span>(<span class="bi">168</span>)
 spark.<span class="fn">sql</span>(<span class="st">"DESCRIBE DETAIL my_table"</span>)
 spark.<span class="fn">sql</span>(<span class="st">"DESCRIBE HISTORY my_table"</span>)</pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">create delta table (ddl)</div>
+      </article>
+      <article class="card" id="c-ddl" data-key="delta lake::create tables (ddl)">
+        <h4 class="card-label"><button type="button" class="card-open">Create tables (DDL)</button></h4>
         <pre>spark.<span class="fn">sql</span>(<span class="st">"""
   CREATE TABLE IF NOT EXISTS db.sales (
     id      INT,
     amount  DOUBLE,
     dt      DATE
   ) USING DELTA
-  PARTITIONED BY (dt)
-  LOCATION 's3://bucket/path/'
+  CLUSTER BY (dt)
 """</span>)
 <span class="cm"># clone a table (cheap snapshot)</span>
 spark.<span class="fn">sql</span>(<span class="st">"""
   CREATE TABLE db.sales_clone
   SHALLOW CLONE db.sales
 """</span>)</pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">auto-optimize (table properties)</div>
+      </article>
+      <article class="card" id="c-autooptimize" data-key="delta lake::auto-optimize">
+        <h4 class="card-label"><button type="button" class="card-open">Auto-optimize</button></h4>
         <pre>spark.<span class="fn">sql</span>(<span class="st">"""
   ALTER TABLE my_table SET TBLPROPERTIES (
     'delta.autoOptimize.optimizeWrite' = 'true',
-    'delta.autoOptimize.autoCompact'   = 'true'
+    'delta.autoOptimize.autoCompact'   = 'auto'
   )
 """</span>)
 spark.conf.<span class="fn">set</span>(
   <span class="st">"spark.databricks.delta.properties"</span>
   <span class="st">".defaults.autoOptimize.optimizeWrite"</span>,
   <span class="st">"true"</span>)</pre>
-      </div>
+      </article>
+      <article class="card" id="c-clustering" data-key="delta lake::liquid clustering">
+        <h4 class="card-label"><button type="button" class="card-open">Liquid clustering</button><span class="new-badge">DBR 15.4+</span></h4>
+        <pre><span class="cm">-- Replaces PARTITIONED BY + ZORDER</span>
+<span class="kw">CREATE</span> <span class="kw">TABLE</span> prod.sales.events (
+  event_ts <span class="kw">TIMESTAMP</span>, user_id BIGINT
+) <span class="kw">USING</span> DELTA
+<span class="kw">CLUSTER</span> <span class="kw">BY</span> (event_ts, user_id);
 
-    </div>
-  </div>
+<span class="cm">-- Or let Databricks pick keys (UC managed)</span>
+<span class="kw">CLUSTER</span> <span class="kw">BY</span> <span class="kw">AUTO</span>;
 
-  <!-- UNITY CATALOG -->
-  <div class="section" id="unity">
-    <div class="section-header">
-      <span class="section-title">Unity Catalog</span>
-      <span class="db-badge">Databricks only</span>
+<span class="cm">-- Incremental; FULL to recluster (DBR 16.0+)</span>
+<span class="kw">OPTIMIZE</span> prod.sales.events <span class="kw">FULL</span>;</pre>
+      </article>
     </div>
+  </section>
+
+  <section class="section" id="unity">
+    <h3 class="section-title">Unity Catalog</h3>
     <div class="card-grid">
-
-      <div class="card">
-        <div class="card-label">three-level namespace</div>
+      <article class="card" id="c-unity" data-key="unity catalog::catalogs &amp; schemas">
+        <h4 class="card-label"><button type="button" class="card-open">Catalogs &amp; schemas</button></h4>
         <pre><span class="cm"># catalog.schema.table</span>
 df = spark.read.<span class="fn">table</span>(
   <span class="st">"my_catalog.my_schema.my_table"</span>)
@@ -957,159 +1017,141 @@ spark.<span class="fn">sql</span>(<span class="st">"USE SCHEMA my_schema"</span>
 spark.<span class="fn">sql</span>(<span class="st">"SHOW CATALOGS"</span>)
 spark.<span class="fn">sql</span>(<span class="st">"SHOW SCHEMAS IN my_catalog"</span>)
 spark.<span class="fn">sql</span>(<span class="st">"SHOW TABLES IN my_catalog.my_schema"</span>)</pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">volumes (non-tabular files)</div>
+      </article>
+      <article class="card" id="c-volumes" data-key="unity catalog::volumes">
+        <h4 class="card-label"><button type="button" class="card-open">Volumes</button></h4>
         <pre><span class="cm"># path: /Volumes/catalog/schema/volume/</span>
 df = spark.read.<span class="fn">csv</span>(
   <span class="st">"/Volumes/prod/raw/uploads/data.csv"</span>,
   header=<span class="kw">True</span>)
 dbutils.fs.<span class="fn">ls</span>(<span class="st">"/Volumes/prod/raw/uploads/"</span>)
-dbutils.fs.<span class="fn">cp</span>(<span class="st">"file:/local"</span>,
-  <span class="st">"/Volumes/prod/raw/uploads/"</span>)</pre>
-      </div>
+<span class="cm"># normal Python works too</span>
+<span class="kw">with</span> <span class="bi">open</span>(<span class="st">"/Volumes/prod/raw/c.json"</span>) <span class="kw">as</span> f:
+  config = json.<span class="fn">load</span>(f)</pre>
+      </article>
+      <article class="card" id="c-grants" data-key="unity catalog::grants">
+        <h4 class="card-label"><button type="button" class="card-open">Grants</button></h4>
+        <pre><span class="cm">-- Reading a table needs all three</span>
+<span class="kw">GRANT</span> <span class="kw">USE</span> <span class="kw">CATALOG</span> <span class="kw">ON</span> <span class="kw">CATALOG</span> prod
+  <span class="kw">TO</span> `data-analysts`;
+<span class="kw">GRANT</span> <span class="kw">USE</span> <span class="kw">SCHEMA</span> <span class="kw">ON</span> <span class="kw">SCHEMA</span> prod.sales
+  <span class="kw">TO</span> `data-analysts`;
+<span class="kw">GRANT</span> <span class="kw">SELECT</span> <span class="kw">ON</span> <span class="kw">TABLE</span> prod.sales.orders
+  <span class="kw">TO</span> `data-analysts`;
 
-      <div class="card">
-        <div class="card-label">grants &amp; access control</div>
-        <pre>spark.<span class="fn">sql</span>(<span class="st">"""
-  GRANT SELECT ON TABLE
-    my_catalog.my_schema.sales
-  TO `analysts@company.com`
-"""</span>)
-spark.<span class="fn">sql</span>(<span class="st">"""
-  GRANT ALL PRIVILEGES ON SCHEMA
-    my_catalog.my_schema
-  TO `data_engineers`
-"""</span>)
-spark.<span class="fn">sql</span>(<span class="st">"SHOW GRANTS ON TABLE my_table"</span>)
-spark.<span class="fn">sql</span>(<span class="st">"REVOKE SELECT ON TABLE ..."</span>)</pre>
-      </div>
-
+<span class="kw">REVOKE</span> <span class="kw">SELECT</span> <span class="kw">ON</span> <span class="kw">TABLE</span> prod.sales.orders
+  <span class="kw">FROM</span> `data-analysts`;
+<span class="kw">SHOW</span> <span class="kw">GRANTS</span> <span class="kw">ON</span> <span class="kw">TABLE</span> prod.sales.orders;</pre>
+      </article>
     </div>
-  </div>
+  </section>
 
-  <!-- PATHS -->
-  <div class="section" id="paths">
-    <div class="section-header">
-      <span class="section-title">Databricks-specific I/O paths</span>
-    </div>
+  <section class="section" id="paths">
+    <h3 class="section-title">Paths &amp; SQL</h3>
     <div class="card-grid">
-
-      <div class="card">
-        <div class="card-label">path prefixes</div>
-        <pre><span class="cm"># DBFS (Databricks File System)</span>
-<span class="st">"dbfs:/FileStore/tables/data.csv"</span>
-<span class="cm"># Unity Catalog Volumes</span>
-<span class="st">"/Volumes/catalog/schema/volume/file"</span>
+      <article class="card" id="c-paths" data-key="paths &amp; sql::path prefixes">
+        <h4 class="card-label"><button type="button" class="card-open">Path prefixes</button></h4>
+        <pre><span class="cm"># Unity Catalog volume: use this</span>
+<span class="st">"/Volumes/catalog/schema/volume/file.csv"</span>
+<span class="cm"># Workspace files (code, small config)</span>
+<span class="st">"/Workspace/Shared/project/config.json"</span>
 <span class="cm"># Cloud storage</span>
-<span class="st">"s3://bucket/path/"</span>         <span class="cm"># AWS</span>
-<span class="st">"abfss://container@acct..."</span> <span class="cm"># Azure ADLS</span>
-<span class="st">"gs://bucket/path/"</span>         <span class="cm"># GCP</span>
-<span class="cm"># local driver node</span>
-<span class="st">"file:/tmp/localfile.csv"</span></pre>
-      </div>
-
-      <div class="card">
-        <div class="card-label">spark.sql passthrough patterns</div>
+<span class="st">"s3://bucket/path/"</span>                  <span class="cm"># AWS</span>
+<span class="st">"abfss://box@acct.dfs.core.windows.net/"</span>  <span class="cm"># Azure</span>
+<span class="st">"gs://bucket/path/"</span>                  <span class="cm"># GCP</span>
+<span class="cm"># Driver's own disk: temporary files only</span>
+<span class="st">"file:/tmp/local.csv"</span>
+<span class="cm"># Old DBFS root: deprecated</span>
+<span class="st">"dbfs:/FileStore/tables/data.csv"</span></pre>
+      </article>
+      <article class="card" id="c-sparksql" data-key="paths &amp; sql::spark.sql() in jobs">
+        <h4 class="card-label"><button type="button" class="card-open">spark.sql() in jobs</button></h4>
         <pre><span class="cm"># read SQL result into a df</span>
 df = spark.<span class="fn">sql</span>(<span class="st">"SELECT * FROM my_table"</span>)
-<span class="cm"># inject Python variable into SQL</span>
-date_str = <span class="st">"2024-01-01"</span>
-df = spark.<span class="fn">sql</span>(f<span class="st">"""
+<span class="cm"># pass a Python value safely</span>
+df = spark.<span class="fn">sql</span>(<span class="st">"""
   SELECT * FROM sales
-  WHERE dt &gt;= '{date_str}'
-"""</span>)
+  WHERE dt &gt;= :start
+"""</span>, args={<span class="st">"start"</span>: <span class="st">"2026-01-01"</span>})
+<span class="cm"># table name from a variable</span>
+spark.<span class="fn">sql</span>(<span class="st">"SELECT * FROM IDENTIFIER(:t)"</span>,
+          args={<span class="st">"t"</span>: <span class="st">"db.tbl"</span>})
 spark.<span class="fn">sql</span>(<span class="st">"DROP TABLE IF EXISTS db.tbl"</span>)
 spark.<span class="fn">sql</span>(<span class="st">"TRUNCATE TABLE db.tbl"</span>)
-spark.<span class="fn">sql</span>(<span class="st">"MSCK REPAIR TABLE db.tbl"</span>)</pre>
-      </div>
-
+spark.<span class="fn">sql</span>(<span class="st">"DESCRIBE TABLE EXTENDED db.tbl"</span>)</pre>
+      </article>
     </div>
-  </div>
+  </section>
 
-  <!-- LIQUID CLUSTERING -->
-  <div class="section" id="clustering">
-    <div class="section-header">
-      <span class="section-title">Liquid clustering</span>
-      <span class="db-badge">Databricks</span>
-      <span class="new-badge">DBR 15.2+</span>
-    </div>
+  <section class="section" id="ingest">
+    <h3 class="section-title">Ingestion &amp; Pipelines</h3>
     <div class="card-grid">
-      <div class="card">
-        <div class="card-label">CLUSTER BY</div>
-        <pre><span class="cm">-- Replaces PARTITIONED BY + ZORDER</span>
-<span class="kw">CREATE TABLE</span> prod.sales.events (
-  event_ts <span class="kw">TIMESTAMP</span>, user_id <span class="kw">BIGINT</span>
-) <span class="kw">USING DELTA</span>
-<span class="kw">CLUSTER BY</span> (event_ts, user_id);
+      <article class="card" id="c-autoloader" data-key="ingestion &amp; pipelines::auto loader">
+        <h4 class="card-label"><button type="button" class="card-open">Auto Loader</button></h4>
+        <pre>(spark.readStream
+  .<span class="fn">format</span>(<span class="st">"cloudFiles"</span>)
+  .<span class="fn">option</span>(<span class="st">"cloudFiles.format"</span>, <span class="st">"json"</span>)
+  .<span class="fn">option</span>(<span class="st">"cloudFiles.schemaLocation"</span>, chk)
+  .<span class="fn">load</span>(<span class="st">"/Volumes/prod/raw/orders/"</span>)
+  .writeStream
+  .<span class="fn">option</span>(<span class="st">"checkpointLocation"</span>, chk)
+  .<span class="fn">option</span>(<span class="st">"mergeSchema"</span>, <span class="st">"true"</span>)
+  .<span class="fn">trigger</span>(availableNow=<span class="kw">True</span>)
+  .<span class="fn">toTable</span>(<span class="st">"prod.bronze.orders"</span>))
 
-<span class="cm">-- Or let Databricks pick keys (UC managed)</span>
-<span class="kw">CLUSTER BY AUTO</span>;
+<span class="cm"># SQL version: a streaming table</span>
+<span class="cm"># CREATE OR REFRESH STREAMING TABLE orders AS</span>
+<span class="cm"># SELECT * FROM STREAM read_files('/Volumes/…')</span></pre>
+      </article>
+      <article class="card" id="c-lakeflow" data-key="ingestion &amp; pipelines::lakeflow pipelines">
+        <h4 class="card-label"><button type="button" class="card-open">Lakeflow pipelines</button></h4>
+        <pre><span class="kw">from</span> pyspark <span class="kw">import</span> pipelines <span class="kw">as</span> dp
 
-<span class="cm">-- Incremental; FULL to recluster (DBR 16.0+)</span>
-<span class="kw">OPTIMIZE</span> prod.sales.events <span class="kw">FULL</span>;</pre>
-      </div>
+<span class="de">@dp.table</span>                  <span class="cm"># streaming table</span>
+<span class="kw">def</span> <span class="fn">bronze</span>():
+  <span class="kw">return</span> spark.readStream.<span class="fn">table</span>(<span class="st">"raw.orders"</span>)
+
+<span class="de">@dp.table</span>
+<span class="de">@dp.expect_or_drop</span>(<span class="st">"has_id"</span>, <span class="st">"id IS NOT NULL"</span>)
+<span class="kw">def</span> <span class="fn">silver</span>():
+  <span class="kw">return</span> spark.readStream.<span class="fn">table</span>(<span class="st">"bronze"</span>)
+
+<span class="de">@dp.materialized_view</span>      <span class="cm"># kept up to date</span>
+<span class="kw">def</span> <span class="fn">gold</span>():
+  <span class="kw">return</span> (spark.read.<span class="fn">table</span>(<span class="st">"silver"</span>)
+    .<span class="fn">groupBy</span>(<span class="st">"region"</span>).<span class="fn">count</span>())</pre>
+      </article>
     </div>
-  </div>
-
-  <!-- LAKEFLOW PIPELINES -->
-  <div class="section" id="lakeflow">
-    <div class="section-header">
-      <span class="section-title">Lakeflow pipelines</span>
-      <span class="db-badge">Databricks</span>
-      <span class="new-badge">was DLT</span>
-    </div>
-    <div class="card-grid">
-      <div class="card">
-        <div class="card-label">declarative ETL</div>
-        <pre><span class="cm"># DLT renamed → Lakeflow (code still compatible)</span>
-<span class="kw">from</span> pyspark <span class="kw">import</span> pipelines <span class="kw">as</span> dp
-
-<span class="kw">@dp.table</span>                <span class="cm"># streaming table</span>
-<span class="kw">def</span> bronze_events():
-    <span class="kw">return</span> spark.readStream...
-
-<span class="kw">@dp.materialized_view</span>    <span class="cm"># was @dlt.table</span>
-<span class="kw">def</span> gold():
-    <span class="kw">return</span> spark.read.table(<span class="st">"silver"</span>)...
-
-<span class="cm"># AUTO CDC replaces apply_changes()</span>
-dp.create_auto_cdc_flow(...)</pre>
-      </div>
-    </div>
-  </div>
+  </section>
 
 </div>
 
 </main>
-
 <footer id="page-footer">
-  PySpark &amp; Databricks Cheatsheet &nbsp;·&nbsp; Click any card to explore &nbsp;·&nbsp; <kbd>[</kbd> sidebar &nbsp;·&nbsp; <kbd>Ctrl+K</kbd> search
+  <kbd>Ctrl+K</kbd> search · <kbd>1</kbd>–<kbd>2</kbd> pages · <kbd>[</kbd> sidebar · <kbd>Esc</kbd> close<br>
+  Sources: <a href="https://spark.apache.org/docs/latest/" target="_blank" rel="noopener">spark.apache.org</a>, <a href="https://docs.databricks.com/" target="_blank" rel="noopener">docs.databricks.com</a> · Icons: <a href="https://icons.getbootstrap.com/" target="_blank" rel="noopener">Bootstrap Icons</a>
 </footer>
-</div><!-- end #main-wrapper -->
+</div>
 
-<!-- ═══ DETAIL MODAL ═══ -->
+<!-- ══ Card popup (filled by js/panel.js) ══ -->
 <div id="detail-overlay"></div>
-<div id="detail-panel" role="dialog" aria-modal="true">
+<div id="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-card-title" tabindex="-1">
   <div id="detail-header">
     <div>
       <div id="detail-section-label"></div>
-      <div id="detail-card-title"></div>
+      <h2 id="detail-card-title"></h2>
     </div>
-    <button id="detail-close" onclick="closePanel()" aria-label="Close">✕</button>
+    <button type="button" id="detail-close" aria-label="Close" title="Close (Esc)"><svg class="ico" aria-hidden="true"><use href="#bi-x-lg"/></svg></button>
   </div>
   <div id="detail-inner">
-    <div id="detail-left"></div>
-    <div id="detail-right"></div>
+    <div id="detail-left" tabindex="0" role="region" aria-label="Explanation"></div>
+    <div id="detail-right" tabindex="0" role="region" aria-label="Example"></div>
   </div>
 </div>
 
-<!-- ═══ SCRIPTS ═══ -->
-<script src="data/cards.js"></script>
 <script src="js/layout.js"></script>
 <script src="js/panel.js"></script>
-<script src="js/theme.js"></script>
 <script src="js/search.js"></script>
+<script src="js/theme.js"></script>
 </body>
 </html>

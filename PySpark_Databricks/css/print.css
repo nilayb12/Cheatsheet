@@ -1,0 +1,19 @@
+/* print.css — print styles (index.html loads this with media="print").
+   The same file is used by both sheets. Prints every card, on white, whatever the theme. */
+:root,body,body.light,body[data-page],body.light[data-page]{
+  color-scheme:light;
+  --bg:#fff; --surface:#fff; --raised:#f4f4f4; --card:#fff; --card-head:#f0f0f0;
+  --ink:#111; --muted:#333; --faint:#555; --border:#ccc; --border2:#aaa;
+  --accent:#777; --accent-text:#111; --badge:#444;
+  --kw:#a03000; --fn:#046a4e; --str:#5a2fa0; --cm:#666; --bi:#7a3b06; --de:#1d4ed8;
+}
+#chrome,#mob-drawer,#mob-overlay,#detail-panel,#detail-overlay,#page-footer{display:none!important}
+#main-wrapper{margin:0!important;padding:0!important}
+main{padding:0}
+.page-panel,.page-panel:not(.active){display:block}
+.page-panel+.page-panel{break-before:page}
+.part-heading,.section-title{break-after:avoid}
+.card-grid{grid-template-columns:1fr 1fr;gap:6px}
+.card{break-inside:avoid;box-shadow:none}
+.card-label{padding:3px 8px}
+.card pre{font-size:7.5pt;line-height:1.45;padding:5px 8px}
